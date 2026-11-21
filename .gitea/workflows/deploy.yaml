@@ -100,8 +100,7 @@ jobs:
         --set env[0].value=https://$DOMAIN \
         --set env[1].value=http://$INNER_DOMAIN.app.svc.cluster.local/api/v2 \
         --set env[2].value=http://$INNER_DOMAIN.app.svc.cluster.local/api/v2 \
-        --set ingress.hosts[0].host=$DOMAIN \
-        --set ingress.tls[0].hosts[0]=$DOMAIN \
+        --set httpRoute.hostnames[0]=$DOMAIN \
         --set resources.requests.cpu=$RESOURCE_CPU \
         --set resources.requests.memory=$RESOURCE_MEMORY \
         --set autoscaling.enabled=$AUTO_SCALING \
