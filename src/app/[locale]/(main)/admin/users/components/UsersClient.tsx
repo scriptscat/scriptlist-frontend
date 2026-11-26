@@ -29,12 +29,14 @@ import type {
 } from '../../components/AdminResponsiveList';
 import BanUserModal from '@/components/UserProfile/BanUserModal';
 import { useBanTime } from '@/lib/utils/banTime';
+import UserAPIKeysModal from './UserAPIKeysModal';
 
 export default function UsersClient() {
   const t = useTranslations('admin.users');
   const tBan = useTranslations('components.ban');
   const banTime = useBanTime();
   const [banningUser, setBanningUser] = useState<UserItem | null>(null);
+  const [apiKeysUser, setApiKeysUser] = useState<UserItem | null>(null);
   const [page, setPage] = useState(1);
   const [keyword, setKeyword] = useState('');
   // 输入框的值只有点「搜索」时才生效，和原来「翻页才重新拉取」的行为一致。
@@ -235,6 +237,13 @@ export default function UsersClient() {
           >
             {t('action_admin_level')}
           </Button>
+          <Button
+            type="link"
+            size="small"
+            onClick={() => setApiKeysUser(record)}
+          >
+            {t('action_api_keys')}
+          </Button>
         </Space>
       ),
     },
@@ -259,6 +268,11 @@ export default function UsersClient() {
       key: 'admin_level',
       label: t('action_admin_level'),
       onClick: () => openAdminLevelModal(record),
+    },
+    {
+      key: 'api_keys',
+      label: t('action_api_keys'),
+      onClick: () => setApiKeysUser(record),
     },
   ];
 
@@ -350,6 +364,11 @@ export default function UsersClient() {
           }}
         />
       )}
+
+      <UserAPIKeysModal
+        user={apiKeysUser}
+        onClose={() => setApiKeysUser(null)}
+      />
 
       <Modal
         title={t('admin_level_title')}

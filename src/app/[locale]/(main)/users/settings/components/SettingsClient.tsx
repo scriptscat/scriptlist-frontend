@@ -4,12 +4,14 @@ import { useState } from 'react';
 import {
   ApiOutlined,
   BellOutlined,
+  KeyOutlined,
   LinkOutlined,
   SettingOutlined,
   UserOutlined,
 } from '@ant-design/icons';
 import { Card, Typography } from 'antd';
 import { useTranslations } from 'next-intl';
+import ApiKeySettings from './ApiKeySettings';
 import InstallLinkSettings from './InstallLinkSettings';
 import WebhookSettings from './WebhookSettings';
 import NotificationSettings from './NotificationSettings';
@@ -34,6 +36,13 @@ const NAV_ITEMS = [
     activeIconCls: 'text-blue-500',
     activeIconBgCls: 'bg-blue-500/10',
     indicatorCls: 'bg-blue-500',
+  },
+  {
+    key: 'api-keys',
+    icon: KeyOutlined,
+    activeIconCls: 'text-indigo-500',
+    activeIconBgCls: 'bg-indigo-500/10',
+    indicatorCls: 'bg-indigo-500',
   },
   {
     key: 'install-link',
@@ -78,6 +87,7 @@ export default function SettingsClient({
 
   const labelMap: Record<SettingsKey, string> = {
     webhook: t('webhook_settings'),
+    'api-keys': t('api_key_settings'),
     'install-link': t('install_link_settings'),
     notification: t('notification_settings'),
     account: t('account_settings'),
@@ -87,6 +97,8 @@ export default function SettingsClient({
     switch (activeKey) {
       case 'webhook':
         return <WebhookSettings initialToken={initialWebhookToken} />;
+      case 'api-keys':
+        return <ApiKeySettings />;
       case 'install-link':
         return <InstallLinkSettings />;
       case 'notification':

@@ -7,6 +7,7 @@ import type {
 } from '@/types/api';
 import { apiClient } from '../client';
 import { API_CONFIG } from '../config';
+import type { APIKeyItem } from './user';
 
 // ==================== OAuth Apps ====================
 
@@ -574,6 +575,20 @@ class AdminService {
   async reopenContentReport(id: number) {
     return apiClient.put<Record<string, never>>(
       `${this.basePath}/content-reports/${id}/reopen`,
+    );
+  }
+
+  // User API Key Management
+  async listUserAPIKeys(userId: number) {
+    return apiClient.get<{ list: APIKeyItem[] }>(
+      `${this.basePath}/users/${userId}/api-keys`,
+    );
+  }
+
+  async revokeUserAPIKey(userId: number, keyId: number, reason?: string) {
+    const query = reason ? `?reason=${encodeURIComponent(reason)}` : '';
+    return apiClient.delete<void>(
+      `${this.basePath}/users/${userId}/api-keys/${keyId}${query}`,
     );
   }
 
