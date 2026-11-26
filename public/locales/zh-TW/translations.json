@@ -1237,6 +1237,7 @@
         "content": "您的腳本 {name} 已被管理員刪除，原因：{reason}"
       },
       "score": {
+        "title": "{name} 收到新評分: {score} 分",
         "content": "<link>{name}</link> 收到新評分: {score} 分",
         "reply": {
           "content": "<link>{name}</link> 收到作者回覆"

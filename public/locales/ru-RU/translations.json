@@ -1237,6 +1237,7 @@
         "content": "Ваш скрипт {name} был удалён администратором, причина: {reason}"
       },
       "score": {
+        "title": "{name} получил новую оценку: {score} баллов",
         "content": "<link>{name}</link> получил новую оценку: {score} баллов",
         "reply": {
           "content": "<link>{name}</link> получил ответ автора"

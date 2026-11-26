@@ -1245,6 +1245,7 @@
         "content": "Your script {name} has been deleted by admin, reason: {reason}"
       },
       "score": {
+        "title": "{name} received a new rating: {score} points",
         "content": "<link>{name}</link> received a new rating: {score} points",
         "reply": {
           "content": "<link>{name}</link> received an author reply"

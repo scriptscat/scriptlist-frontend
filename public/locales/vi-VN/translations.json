@@ -1237,6 +1237,7 @@
         "content": "Script {name} của bạn đã bị quản trị viên xóa, lý do: {reason}"
       },
       "score": {
+        "title": "{name} nhận được đánh giá mới: {score} điểm",
         "content": "<link>{name}</link> nhận được đánh giá mới: {score} điểm",
         "reply": {
           "content": "<link>{name}</link> nhận được trả lời từ tác giả"

@@ -1237,6 +1237,7 @@
         "content": "Ihr Skript {name} wurde vom Administrator gelöscht, Grund: {reason}"
       },
       "score": {
+        "title": "{name} hat eine neue Bewertung erhalten: {score} Punkte",
         "content": "<link>{name}</link> hat eine neue Bewertung erhalten: {score} Punkte",
         "reply": {
           "content": "<link>{name}</link> hat eine Antwort des Autors erhalten"

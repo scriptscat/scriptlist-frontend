@@ -1237,6 +1237,7 @@
         "content": "あなたのスクリプト {name} が管理者により削除されました。理由：{reason}"
       },
       "score": {
+        "title": "{name} に新しい評価: {score} 点",
         "content": "<link>{name}</link> に新しい評価がありました: {score} 点",
         "reply": {
           "content": "<link>{name}</link> に作者からの返信がありました"
