@@ -25,6 +25,7 @@ import {
   Tooltip,
 } from 'antd';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
+import { isAdmin } from '@/lib/utils/adminLevel';
 import { useSemDateTime } from '@/lib/utils/semdate';
 import type { MarkdownEditorRef } from '@/components/MarkdownEditor';
 import dynamic from 'next/dynamic';
@@ -182,7 +183,7 @@ export default function IssueCommentClient({
             <span className="text-2xl">{issue.title}</span>
             <ActionMenu
               uid={[issue.user_id, script.script?.user_id || -1]}
-              deleteLevel="moderator"
+              deleteLevel="admin"
               allowSelfDelete
               onReportClick={() => setReportTarget('issue')}
               onDeleteClick={async () => {
@@ -278,7 +279,7 @@ export default function IssueCommentClient({
                                 issue.user_id,
                                 script.script?.user_id || -1,
                               ]}
-                              deleteLevel="moderator"
+                              deleteLevel="admin"
                               allowSelfDelete
                               onReportClick={() => setReportTarget(item.id)}
                               onDeleteClick={async () => {
@@ -399,7 +400,7 @@ export default function IssueCommentClient({
               />
               <Space className="justify-end">
                 {(user.user.user_id == issue.user_id ||
-                  user.user.is_admin >= 1 ||
+                  isAdmin(user.user) ||
                   script.script?.user_id == user.user.user_id) && (
                   <Button
                     loading={statusLoading}

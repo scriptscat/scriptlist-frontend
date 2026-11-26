@@ -17,6 +17,7 @@ import { useTranslations } from 'next-intl';
 import { useUser } from '@/contexts/UserContext';
 import { Link, useRouter } from '@/i18n/routing';
 import { adminService } from '@/lib/api/services/admin';
+import { isAdmin, isModerator } from '@/lib/utils/adminLevel';
 import { APIError } from '@/types/api';
 
 const STATUS_DELETED = 2;
@@ -54,12 +55,13 @@ export default function ScriptLayout({
 
   const isDeleted = script.status === STATUS_DELETED;
   const isAudit = script.status === STATUS_AUDIT;
-  const isAdmin = !!user && user.is_admin >= 1;
+  const canManageDeleted = isAdmin(user);
+  const canAudit = isModerator(user);
   const isOwner = !!user && user.user_id === script.user_id;
-  const showDeletedAlert = isDeleted && (isAdmin || isOwner);
+  const showDeletedAlert = isDeleted && (canManageDeleted || isOwner);
   const showAuditAlert = isAudit;
   const auditDescriptionKey =
-    isAdmin && auditMissing
+    canAudit && auditMissing
       ? 'alerts.audit_description_no_record'
       : 'alerts.audit_description';
 
@@ -81,7 +83,7 @@ export default function ScriptLayout({
   };
 
   useEffect(() => {
-    if (!isAudit || !isAdmin) {
+    if (!isAudit || !canAudit) {
       setAuditId(null);
       setAuditMissing(false);
       return;
@@ -137,7 +139,7 @@ export default function ScriptLayout({
     return () => {
       ignore = true;
     };
-  }, [isAudit, isAdmin, script.id]);
+  }, [isAudit, canAudit, script.id]);
 
   const openApprove = useCallback(() => {
     approveForm.resetFields();
@@ -195,7 +197,7 @@ export default function ScriptLayout({
         <Alert
           message={t('alerts.deleted_title')}
           description={t(
-            isAdmin
+            canManageDeleted
               ? 'alerts.deleted_description'
               : 'alerts.deleted_owner_description',
           )}
@@ -203,7 +205,7 @@ export default function ScriptLayout({
           className="!mb-3"
           showIcon
           action={
-            isAdmin ? (
+            canManageDeleted ? (
               <Popconfirm
                 title={t('alerts.deleted_restore_confirm')}
                 onConfirm={handleRestore}
@@ -244,7 +246,7 @@ export default function ScriptLayout({
           className="!mb-3"
           showIcon
           action={
-            isAdmin ? (
+            canAudit ? (
               <Space>
                 <Button
                   size="small"

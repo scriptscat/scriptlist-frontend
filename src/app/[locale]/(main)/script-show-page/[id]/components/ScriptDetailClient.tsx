@@ -44,6 +44,7 @@ import React, { useState, useCallback, useMemo } from 'react';
 import { Icon } from '@iconify/react';
 import { useScript, useScriptState } from './ScriptContext';
 import { useUser } from '@/contexts/UserContext';
+import { isAdmin as isAdminUser } from '@/lib/utils/adminLevel';
 import { useSemDateTime, formatCompactNumber } from '@/lib/utils/semdate';
 import { Link, useRouter } from '@/i18n/routing';
 import { ScriptUtils } from '../utils';
@@ -148,7 +149,7 @@ export default function ScriptDetailClient({
   const commonT = useTranslations('common');
   const adminScriptsT = useTranslations('admin.scripts');
   const router = useRouter();
-  const isAdmin = !!user && user.is_admin >= 1;
+  const isAdmin = isAdminUser(user);
 
   const [installTitle, setInstallTitle] = useState(t('install.install_script')); // 安装按钮文案
   const { handleInstallClick, guideModal } = useScriptInstallGuide(); // 未检测到脚本管理器时的二次引导
@@ -966,7 +967,7 @@ export default function ScriptDetailClient({
 
                     <ActionMenu
                       uid={script.user_id}
-                      deleteLevel="super_moderator"
+                      deleteLevel="admin"
                       allowSelfDelete
                       punish
                       scriptId={script.id}
@@ -1174,7 +1175,7 @@ export default function ScriptDetailClient({
                 {/* 更多操作 */}
                 <ActionMenu
                   uid={script.user_id}
-                  deleteLevel="super_moderator"
+                  deleteLevel="admin"
                   allowSelfDelete
                   punish
                   scriptId={script.id}

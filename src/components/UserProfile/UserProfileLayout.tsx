@@ -46,6 +46,7 @@ import UserEditModal from './UserEditModal';
 import BanUserModal from './BanUserModal';
 import BanStatusBar from './BanStatusBar';
 import { adminService } from '@/lib/api/services/admin';
+import { isAdmin, isModerator } from '@/lib/utils/adminLevel';
 import { useSemDateTime } from '@/lib/utils/semdate';
 import { useFollowUser } from '@/lib/api/hooks/userClient';
 import { useTranslations } from 'next-intl';
@@ -78,8 +79,9 @@ export default function UserProfileLayout({
   // 直接使用传入的用户详细数据
   const currentUserData = user;
 
-  // 判断当前登录用户是否是管理员
-  const isAdmin = currentUser && currentUser.is_admin >= 1;
+  // 封禁/解封接口要求管理员（RequireAdmin）；受限资料字段（注册 IP/封禁理由）由后端对版主及以上下发
+  const canManageUser = isAdmin(currentUser);
+  const canViewStaffFields = isModerator(currentUser);
 
   // 判断目标用户是否已封禁
   const isBanned = currentUserData.status === 2;
@@ -192,7 +194,7 @@ export default function UserProfileLayout({
       },
     },
     // 管理员操作
-    ...(isAdmin && !isCurrentUser
+    ...(canManageUser && !isCurrentUser
       ? [
           { type: 'divider' as const },
           isBanned
@@ -222,7 +224,7 @@ export default function UserProfileLayout({
             {isBanned && !isDeactivated && (
               <BanStatusBar
                 expireAt={currentUserData.ban_expire_at ?? 0}
-                showDetail={!!isAdmin}
+                showDetail={canViewStaffFields}
               />
             )}
             {/* 用户基本信息 */}
@@ -435,8 +437,8 @@ export default function UserProfileLayout({
                           following: currentUserData.following,
                         }),
                       },
-                      // 管理员可见信息
-                      ...(isAdmin && currentUserData.register_ip
+                      // 管理员/版主可见信息（与后端 fillViewerScopedFields 口径一致）
+                      ...(canViewStaffFields && currentUserData.register_ip
                         ? [
                             {
                               key: 'register_ip',
@@ -461,7 +463,9 @@ export default function UserProfileLayout({
                             },
                           ]
                         : []),
-                      ...(isAdmin && isBanned && currentUserData.ban_reason
+                      ...(canViewStaffFields &&
+                      isBanned &&
+                      currentUserData.ban_reason
                         ? [
                             {
                               key: 'ban_reason',

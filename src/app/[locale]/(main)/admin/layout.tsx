@@ -4,6 +4,7 @@ import Result from 'antd/es/result';
 import { getTranslations } from 'next-intl/server';
 import { PageIntlProvider } from '@/components/PageIntlProvider';
 import { userService } from '@/lib/api';
+import { isAdmin } from '@/lib/utils/adminLevel';
 import AdminLayout from './components/AdminLayout';
 export { noindexMetadata as metadata } from '@/lib/seo/robots';
 
@@ -14,7 +15,7 @@ export default async function AdminRootLayout({
 }) {
   const user = await userService.getCurrentUser();
 
-  if (!user || user.is_admin < 1) {
+  if (!isAdmin(user)) {
     const t = await getTranslations('admin');
 
     return (

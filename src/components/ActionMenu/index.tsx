@@ -10,6 +10,7 @@ import {
 } from '@ant-design/icons';
 import { Dropdown, Modal, Select, Space, Input, message } from 'antd';
 import { useUser } from '@/contexts/UserContext';
+import { isAdmin } from '@/lib/utils/adminLevel';
 import { useTranslations } from 'next-intl';
 
 const { TextArea } = Input;
@@ -78,7 +79,7 @@ const ActionMenu: React.FC<ActionMenuProps> = ({
   // 是否是管理员删除他人内容
   const isAdminDeleteOthers = useMemo(() => {
     if (!user.user) return false;
-    return user.user.is_admin === 1 && !authorMap.has(user.user.user_id);
+    return isAdmin(user.user) && !authorMap.has(user.user.user_id);
   }, [user.user, authorMap]);
 
   const items = [];
@@ -95,7 +96,7 @@ const ActionMenu: React.FC<ActionMenuProps> = ({
     });
   }
 
-  if (allowAIReview && user.user?.is_admin && user.user.is_admin >= 1) {
+  if (allowAIReview && isAdmin(user.user)) {
     items.push({
       label: (
         <Space className="anticon-middle">

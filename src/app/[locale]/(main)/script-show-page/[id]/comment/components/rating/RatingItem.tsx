@@ -114,7 +114,7 @@ export default function RatingItem({
           )}
           <ActionMenu
             uid={rating.user_id}
-            deleteLevel="super_moderator"
+            deleteLevel="admin"
             allowSelfDelete={false}
             onReportClick={() => setReportOpen(true)}
             onDeleteClick={async () => {
