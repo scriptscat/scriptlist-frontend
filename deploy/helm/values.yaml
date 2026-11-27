@@ -19,6 +19,11 @@ env:
     value: http://scriptlist-cago.app.svc.cluster.local/api/v2
   - name: APP_ENV
     value: prod
+  # 服务端 OpenTelemetry（src/instrumentation.ts）：不设 OTEL_EXPORTER_OTLP_ENDPOINT 就不加载 SDK。
+  # 启用时追加在上面几项之后（CI 按下标 --set env[0..2]，别插到前面）：
+  #   - name: OTEL_EXPORTER_OTLP_ENDPOINT   # OTLP/HTTP 基地址，自动补 /v1/traces
+  #     value: http://<alloy>:4318
+  #   可选：OTEL_SERVICE_NAME（默认 scriptlist-frontend）、OTEL_SDK_DISABLED=true（临时关闭）
 
 imagePullSecrets: []
 nameOverride: ''

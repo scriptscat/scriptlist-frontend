@@ -193,6 +193,9 @@ export default function ErrorPage({
     }
   }, [error, variant, statusCode, errorId]);
 
+  const rawTraceId = (error as { traceId?: unknown } | undefined)?.traceId;
+  const traceId = typeof rawTraceId === 'string' ? rawTraceId : undefined;
+
   const typeLabel = config.code
     ? `${t(textKey(variant, 'tag'))} ${config.code}`
     : t(textKey(variant, 'tag'));
@@ -201,6 +204,8 @@ export default function ErrorPage({
     `error_id: ${errorId}`,
     error?.message ? `message: ${error.message}` : undefined,
     error?.digest ? `digest: ${error.digest}` : undefined,
+    // 接口失败时后端返回的 trace id：失败请求必定被采样，可直接在 Jaeger 里打开
+    traceId ? `trace_id: ${traceId}` : undefined,
     `category: ${variant}`,
     process.env.NEXT_PUBLIC_BUILD_ID
       ? `build: ${process.env.NEXT_PUBLIC_BUILD_ID}`

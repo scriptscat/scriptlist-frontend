@@ -49,6 +49,34 @@ describe('buildServerErrorReport', () => {
     );
   });
 
+  it('tags a render error with the trace that was active when it failed', () => {
+    const report = buildServerErrorReport(
+      new Error('boom'),
+      request(),
+      '4bf92f3577b34da6a3ce929d0e0e4736',
+    );
+    expect(report?.payload.message).toBe(
+      'boom [trace=4bf92f3577b34da6a3ce929d0e0e4736]',
+    );
+  });
+
+  it('does not repeat the trace id the failed backend request already carries', () => {
+    const error = Object.assign(new Error('系统错误'), {
+      name: 'APIError',
+      statusCode: 500,
+      traceId: '4bf92f3577b34da6a3ce929d0e0e4736',
+      request: { method: 'GET', endpoint: '/scripts', duration: 9 },
+    });
+    const report = buildServerErrorReport(
+      error,
+      request(),
+      '4bf92f3577b34da6a3ce929d0e0e4736',
+    );
+    expect(report?.payload.message).toBe(
+      '系统错误 [GET /scripts status=500 9ms trace=4bf92f3577b34da6a3ce929d0e0e4736]',
+    );
+  });
+
   it('keeps the query string but not the sensitive or internal parameters', () => {
     const report = buildServerErrorReport(
       new Error('boom'),

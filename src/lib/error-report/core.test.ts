@@ -231,6 +231,17 @@ describe('requestDetail', () => {
     );
   });
 
+  it('carries the backend trace id so the failure can be opened in Jaeger', () => {
+    const error = apiError({
+      statusCode: 500,
+      traceId: 'a3ce929d0e0e47364bf92f3577b34da6',
+      request: { method: 'GET', endpoint: '/users/1/detail', duration: 22 },
+    });
+    expect(requestDetail(error)).toBe(
+      'GET /users/1/detail status=500 22ms trace=a3ce929d0e0e47364bf92f3577b34da6',
+    );
+  });
+
   it('is undefined for errors that did not come from a request', () => {
     expect(requestDetail(new Error('boom'))).toBeUndefined();
     expect(requestDetail('boom')).toBeUndefined();

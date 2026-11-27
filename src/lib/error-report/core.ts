@@ -129,9 +129,10 @@ export function isControlFlowError(error: unknown): boolean {
  * 取出 `APIError.request` 里记下的方法、路径、状态码与耗时。
  */
 export function requestDetail(error: unknown): string | undefined {
-  const { request, statusCode } = (error ?? {}) as {
+  const { request, statusCode, traceId } = (error ?? {}) as {
     request?: APIRequestInfo;
     statusCode?: number;
+    traceId?: string;
   };
   if (!request) {
     return undefined;
@@ -144,6 +145,9 @@ export function requestDetail(error: unknown): string | undefined {
   ];
   if (request.contentType && !request.contentType.includes('json')) {
     parts.push(`content-type=${request.contentType}`);
+  }
+  if (traceId) {
+    parts.push(`trace=${traceId}`);
   }
   return parts.join(' ');
 }

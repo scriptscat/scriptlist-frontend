@@ -118,6 +118,26 @@ describe('route error boundary', () => {
     expect(screen.getByText(/500/)).toBeInTheDocument();
   });
 
+  it('shows the backend trace id in the technical details', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const error = Object.assign(new Error('系统错误'), {
+      name: 'APIError',
+      statusCode: 500,
+      traceId: 'a3ce929d0e0e47364bf92f3577b34da6',
+      request: { method: 'GET', endpoint: '/users/1/detail', duration: 22 },
+    });
+
+    render(<ErrorBoundaryPage error={error} reset={() => {}} />);
+
+    const details = screen.getByTestId('error-tech-details');
+    expect(details.textContent).toContain(
+      'trace_id: a3ce929d0e0e47364bf92f3577b34da6',
+    );
+    expect(reportClientError.mock.calls[0][0].detail).toContain(
+      'trace=a3ce929d0e0e47364bf92f3577b34da6',
+    );
+  });
+
   it('puts the raw message and digest into the technical details', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const error = Object.assign(new Error('boom from server'), {
