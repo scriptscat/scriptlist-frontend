@@ -1,0 +1,23 @@
+{{- if and .Values.httpRoute.enabled .Values.httpRoute.sticky.enabled -}}
+{{- $fullName := include "scriptcat-list-frontend.fullname" . -}}
+# 只有一个子服务的 weighted：用途不是分流，而是借子服务的 sticky.cookie 实现按 pod 粘性
+apiVersion: traefik.io/v1alpha1
+kind: TraefikService
+metadata:
+  name: {{ $fullName }}
+  labels:
+    {{- include "scriptcat-list-frontend.labels" . | nindent 4 }}
+spec:
+  weighted:
+    services:
+      - name: {{ $fullName }}
+        port: {{ .Values.service.port }}
+        weight: 1
+        sticky:
+          cookie:
+            name: {{ .Values.httpRoute.sticky.cookie.name }}
+            httpOnly: true
+            secure: true
+            sameSite: lax
+            maxAge: {{ .Values.httpRoute.sticky.cookie.maxAge }}
+{{- end }}

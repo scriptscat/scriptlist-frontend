@@ -25,6 +25,12 @@ spec:
             value: {{ . | quote }}
         {{- end }}
       backendRefs:
+        {{- if .Values.httpRoute.sticky.enabled }}
+        - group: traefik.io
+          kind: TraefikService
+          name: {{ $fullName }}
+        {{- else }}
         - name: {{ $fullName }}
           port: {{ .Values.service.port }}
+        {{- end }}
 {{- end }}

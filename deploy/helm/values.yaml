@@ -68,6 +68,17 @@ httpRoute:
   # 路径前缀（PathPrefix）
   paths:
     - /
+  # 按 pod 粘性会话：同一浏览器的 HTML 与 /_next/static chunk 落在同一个 pod 上，
+  # 滚动发布时新旧 pod 并存也不会出现「新页面向旧 pod 要新 chunk」的 404。
+  # 实现：HTTPRoute → Traefik TraefikService（CRD provider，Gateway provider 的 Service 不支持 sticky）。
+  # CRD provider 会把终止中仍在服务的 pod 标为 fenced：不再接新用户，但已粘住的用户继续打到它直到停止。
+  # 关掉即回滚为 HTTPRoute 直连 Service。
+  sticky:
+    enabled: true
+    cookie:
+      name: sl_srv
+      # 平时各 pod 版本一致，过期重新分配无影响；不设长期有效，避免 HPA 新扩的 pod 只能分到新用户
+      maxAge: 3600
 
 resources:
   # We usually recommend not to specify default resources and to leave this as a conscious
