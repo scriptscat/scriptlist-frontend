@@ -20,10 +20,11 @@ env:
   - name: APP_ENV
     value: prod
   # 服务端 OpenTelemetry（src/instrumentation.ts）：不设 OTEL_EXPORTER_OTLP_ENDPOINT 就不加载 SDK。
-  # 启用时追加在上面几项之后（CI 按下标 --set env[0..2]，别插到前面）：
-  #   - name: OTEL_EXPORTER_OTLP_ENDPOINT   # OTLP/HTTP 基地址，自动补 /v1/traces
-  #     value: http://<alloy>:4318
-  #   可选：OTEL_SERVICE_NAME（默认 scriptlist-frontend）、OTEL_SDK_DISABLED=true（临时关闭）
+  # 必须追加在上面几项之后（CI 按下标 --set env[0..2]，别插到前面）。
+  # 发到集群内单副本 Alloy（OTLP/HTTP，自动补 /v1/traces），由它做尾部采样后转上海 Jaeger。
+  # 临时关闭：OTEL_SDK_DISABLED=true；可选 OTEL_SERVICE_NAME（默认 scriptlist-frontend）。
+  - name: OTEL_EXPORTER_OTLP_ENDPOINT
+    value: http://alloy.core.svc.cluster.local:4318
 
 imagePullSecrets: []
 nameOverride: ''
@@ -100,7 +101,8 @@ resources:
 autoscaling:
   enabled: true
   minReplicas: 1
-  maxReplicas: 3
+  # 2026-11-27 由 3 调到 4：开启服务端 OTel 前前端已在 81%/80% 且顶在 3 副本
+  maxReplicas: 4
   targetCPUUtilizationPercentage: 80
   # targetMemoryUtilizationPercentage: 80
 
