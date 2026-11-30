@@ -214,6 +214,10 @@
         "script-detail-rail-right": {
           "name": "Columna derecha de detalles del script",
           "position": "Margen derecho del área de contenido de los detalles del script, junto a la barra lateral fija; no se muestra si el margen es demasiado estrecho"
+        },
+        "docs-banner": {
+          "name": "Báner del sitio de documentación",
+          "position": "Espacio integrado en el contenido del sitio de documentación (docs.scriptcat.org): instalación completada / activación de User Scripts / registro de cambios / registro de cambios de la versión beta, replicado en todos los idiomas; se genera por idioma durante la compilación (zh-Hans→zh-CN, zh-Hant→zh-TW). Solo se registran clics, no impresiones; vuelve a publicar el sitio de documentación después de editarlo."
         }
       },
       "slot_required": "Selecciona al menos un espacio publicitario",
