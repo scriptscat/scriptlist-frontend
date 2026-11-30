@@ -214,6 +214,10 @@
         "script-detail-rail-right": {
           "name": "Script detail right rail",
           "position": "Right gutter of the script detail content area, alongside the sticky sidebar; hidden when the gutter is too small"
+        },
+        "docs-banner": {
+          "name": "Docs site banner",
+          "position": "Docs site (docs.scriptcat.org) inline slot: install complete / enabling User Scripts / changelog / beta changelog, mirrored in every locale; baked per language at build time (zh-Hans→zh-CN, zh-Hant→zh-TW). Clicks only, no impressions; republish the docs site after editing."
         }
       },
       "slot_required": "Select at least one ad slot",

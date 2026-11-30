@@ -17,6 +17,15 @@ describe('广告位元数据', () => {
     expect(meta?.size).toBe('160×600');
   });
 
+  it('docs-banner 是 970×90 的横幅位', () => {
+    // 文档站横幅：scriptcat.org 的构建脚本按 locale 请求同一接口后烘焙进静态页面，
+    // key 是跨仓契约，改名会让已发布的文档站静默取不到广告。
+    const meta = getAdSlotMeta('docs-banner');
+    expect(meta).toBeDefined();
+    expect(meta?.variant).toBe('banner');
+    expect(meta?.size).toBe('970×90');
+  });
+
   it('广告位 key 不重复', () => {
     expect(new Set(AD_SLOT_KEYS).size).toBe(AD_SLOT_KEYS.length);
   });
