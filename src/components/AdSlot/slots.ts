@@ -37,6 +37,9 @@ export const AD_SLOT_META: readonly AdSlotMeta[] = [
   { key: 'search-results-rail-right', variant: 'rail', size: '160×600' },
   { key: 'script-detail-rail-left', variant: 'rail', size: '160×600' },
   { key: 'script-detail-rail-right', variant: 'rail', size: '160×600' },
+  // 文档站（docs.scriptcat.org）正文横幅：静态站构建时按 locale 请求投放接口烘焙进 HTML，
+  // 没有运行时组件，所以只支持图片类型；推荐尺寸与主站横幅一致（同图可同时投两站）。
+  { key: 'docs-banner', variant: 'banner', size: '970×90' },
 ] as const;
 
 export const AD_SLOT_KEYS: readonly string[] = AD_SLOT_META.map((s) => s.key);

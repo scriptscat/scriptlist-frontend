@@ -188,6 +188,10 @@
         "script-detail-rail-right": {
           "name": "Detailseite rechter Vertikalplatz",
           "position": "Rechter Rand des Inhaltsbereichs der Skript-Detailseite, neben der Sticky-Sidebar; bei zu wenig Rand ausgeblendet"
+        },
+        "docs-banner": {
+          "name": "Banner der Dokumentationsseite",
+          "position": "Dokumentationsseite (docs.scriptcat.org), Position im Text: Installation abgeschlossen / User Scripts aktivieren / Changelog / Beta-Changelog; in allen Sprachversionen gespiegelt. Wird beim Build sprachweise eingebettet (zh-Hans→zh-CN, zh-Hant→zh-TW). Nur Klicks, keine Impressions; nach Änderungen muss die Dokumentationsseite neu veröffentlicht werden."
         }
       },
       "slot_required": "Mindestens einen Werbeplatz auswählen",

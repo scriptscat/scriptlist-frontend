@@ -188,6 +188,10 @@
         "script-detail-rail-right": {
           "name": "詳情頁右直欄",
           "position": "腳本詳情頁內容區右側留白，與 sticky 側欄並排，留白不足時不顯示"
+        },
+        "docs-banner": {
+          "name": "文件站橫幅",
+          "position": "文件站（docs.scriptcat.org）正文插入位置：安裝完成 / 開啟 User Scripts / 更新日誌 / Beta 更新日誌，各語系鏡像同步；建置時依語言烘焙（zh-Hans→zh-CN、zh-Hant→zh-TW），只統計點擊、不計曝光，修改後需重新發佈文件站"
         }
       },
       "slot_required": "請選擇至少一個廣告位",

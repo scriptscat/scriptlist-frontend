@@ -188,6 +188,10 @@
         "script-detail-rail-right": {
           "name": "Cột dọc phải trang chi tiết",
           "position": "Lề phải vùng nội dung trang chi tiết script, nằm cạnh thanh bên sticky; không hiển thị khi lề quá hẹp"
+        },
+        "docs-banner": {
+          "name": "Băng-rôn trang tài liệu",
+          "position": "Trang tài liệu (docs.scriptcat.org), vị trí chèn trong nội dung: hoàn tất cài đặt / bật User Scripts / nhật ký thay đổi / nhật ký beta; đồng bộ ở mọi ngôn ngữ. Được tạo sẵn theo ngôn ngữ khi build (zh-Hans→zh-CN, zh-Hant→zh-TW). Chỉ tính lượt nhấp, không tính hiển thị; cần phát hành lại trang tài liệu sau khi sửa."
         }
       },
       "slot_required": "Hãy chọn ít nhất một vị trí quảng cáo",
