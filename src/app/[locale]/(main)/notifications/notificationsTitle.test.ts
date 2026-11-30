@@ -10,13 +10,14 @@ const LOCALES = [
   'ru-RU',
   'de-DE',
   'vi-VN',
+  'es-ES',
 ] as const;
 
 /**
  * 后端 scriptlist 仓库 notification_svc/template/template.go 里 InAppSender.Title
  * 写的翻译 key。站内信标题在库里存的是 key 而不是渲染后的文本，前端
  * NotificationsClient 用 `t(item.title, item.params)` 翻译；这里列的 key 必须
- * 在 7 语种里都能查到，否则 next-intl 会把 `notifications.<key>` 原样吐到页面上。
+ * 在 8 语种里都能查到，否则 next-intl 会把 `notifications.<key>` 原样吐到页面上。
  * 后端新增带 Title 的通知类型时同步加到这里。
  */
 const IN_APP_TITLE_KEYS = ['script.score.title'] as const;
