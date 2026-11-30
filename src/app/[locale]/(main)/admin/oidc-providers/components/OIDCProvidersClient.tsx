@@ -35,6 +35,7 @@ import type { ColumnsType } from 'antd/es/table';
 import { useTableStateLocale } from '../../components/tableState';
 import { AdminResponsiveList } from '../../components/AdminResponsiveList';
 import type { AdminCardSpec } from '../../components/AdminResponsiveList';
+import { AdminRefreshControl } from '../../components/AdminRefreshControl';
 import { API_CONFIG } from '@/lib/api/config';
 import ProviderIcon from '@/components/ProviderIcon';
 
@@ -490,17 +491,25 @@ export default function OIDCProvidersClient() {
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-semibold">{t('title')}</h2>
-        <Button
-          type="primary"
-          icon={<PlusOutlined />}
-          onClick={() => {
-            setCreateIconUrl('');
-            setCreateType('oidc');
-            setCreateModalOpen(true);
-          }}
-        >
-          {t('create_button')}
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button
+            type="primary"
+            icon={<PlusOutlined />}
+            onClick={() => {
+              setCreateIconUrl('');
+              setCreateType('oidc');
+              setCreateModalOpen(true);
+            }}
+          >
+            {t('create_button')}
+          </Button>
+          <AdminRefreshControl
+            rows={data}
+            isRefreshing={isRefreshing}
+            onRefresh={refresh}
+            error={error}
+          />
+        </div>
       </div>
 
       <AdminResponsiveList<OIDCProviderItem>

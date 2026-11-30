@@ -790,6 +790,13 @@
       "sort_asc": "{field}（昇順）",
       "sort_desc": "{field}（降順）",
       "show_full_time": "タップして正確な日時を表示"
+    },
+    "common": {
+      "refresh_list": "一覧を更新",
+      "updated_at": "{time} に更新",
+      "added_items": "新着 {count} 件",
+      "refresh_failed": "更新に失敗しました。クリックで再試行",
+      "reload_config": "設定を読み直す"
     }
   },
   "auth": {

@@ -9,6 +9,7 @@ import type { SuspectScriptItem } from '@/lib/api/services/similarity';
 import { useSimilaritySuspects } from '@/lib/api/hooks/similarity';
 import { useTableStateLocale } from '../../components/tableState';
 import { AdminResponsiveList } from '../../components/AdminResponsiveList';
+import { AdminRefreshControl } from '../../components/AdminRefreshControl';
 import type { AdminCardSpec } from '../../components/AdminResponsiveList';
 
 const PAGE_SIZE = 20;
@@ -96,37 +97,47 @@ export default function SuspectsTable() {
   ];
 
   return (
-    <AdminResponsiveList<SuspectScriptItem>
-      table={
-        <Table
-          rowKey={(record) => record.script.id}
-          columns={columns}
-          dataSource={data}
-          loading={isLoading || isRefreshing}
-          locale={tableLocale}
-          pagination={{
-            current: page,
-            pageSize: PAGE_SIZE,
-            total,
-            onChange: setPage,
-            showSizeChanger: false,
-          }}
-          expandable={{ expandedRowRender: renderSources }}
+    <>
+      <div className="mb-3 flex justify-end">
+        <AdminRefreshControl
+          rows={data}
+          isRefreshing={isRefreshing}
+          onRefresh={refresh}
+          error={error}
         />
-      }
-      rows={data}
-      rowKey={(record) => record.script.id}
-      card={toCard}
-      isLoading={isLoading}
-      isRefreshing={isRefreshing}
-      error={error}
-      onRetry={refresh}
-      pagination={{
-        current: page,
-        total,
-        pageSize: PAGE_SIZE,
-        onChange: setPage,
-      }}
-    />
+      </div>
+      <AdminResponsiveList<SuspectScriptItem>
+        table={
+          <Table
+            rowKey={(record) => record.script.id}
+            columns={columns}
+            dataSource={data}
+            loading={isLoading || isRefreshing}
+            locale={tableLocale}
+            pagination={{
+              current: page,
+              pageSize: PAGE_SIZE,
+              total,
+              onChange: setPage,
+              showSizeChanger: false,
+            }}
+            expandable={{ expandedRowRender: renderSources }}
+          />
+        }
+        rows={data}
+        rowKey={(record) => record.script.id}
+        card={toCard}
+        isLoading={isLoading}
+        isRefreshing={isRefreshing}
+        error={error}
+        onRetry={refresh}
+        pagination={{
+          current: page,
+          total,
+          pageSize: PAGE_SIZE,
+          onChange: setPage,
+        }}
+      />
+    </>
   );
 }

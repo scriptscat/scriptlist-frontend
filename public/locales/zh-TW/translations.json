@@ -790,6 +790,13 @@
       "sort_asc": "{field} 升冪",
       "sort_desc": "{field} 降冪",
       "show_full_time": "點按查看完整時間"
+    },
+    "common": {
+      "refresh_list": "重新整理列表",
+      "updated_at": "更新於 {time}",
+      "added_items": "新增 {count} 筆",
+      "refresh_failed": "重新整理失敗，點此重試",
+      "reload_config": "重新讀取設定"
     }
   },
   "auth": {

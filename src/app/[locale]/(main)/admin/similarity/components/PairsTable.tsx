@@ -12,6 +12,7 @@ import type {
 import { useSimilarityPairs } from '@/lib/api/hooks/similarity';
 import { useTableStateLocale } from '../../components/tableState';
 import { AdminResponsiveList } from '../../components/AdminResponsiveList';
+import { AdminRefreshControl } from '../../components/AdminRefreshControl';
 import type { AdminCardSpec } from '../../components/AdminResponsiveList';
 
 const PAGE_SIZE = 20;
@@ -173,6 +174,14 @@ export default function PairsTable() {
           }}
         />
       </Space>
+      <div className="flex justify-end">
+        <AdminRefreshControl
+          rows={data}
+          isRefreshing={isRefreshing}
+          onRefresh={refresh}
+          error={error}
+        />
+      </div>
       <AdminResponsiveList<SimilarPairItem>
         table={
           <Table

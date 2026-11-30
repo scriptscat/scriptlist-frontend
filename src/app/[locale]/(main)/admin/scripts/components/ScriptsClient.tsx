@@ -28,6 +28,7 @@ import type {
   AdminCardAction,
   AdminCardSpec,
 } from '../../components/AdminResponsiveList';
+import { AdminRefreshControl } from '../../components/AdminRefreshControl';
 import type { ColumnsType, TableProps } from 'antd/es/table';
 import { Link } from '@/i18n/routing';
 import dayjs from 'dayjs';
@@ -548,6 +549,12 @@ export default function ScriptsClient() {
           >
             {t('search_button')}
           </Button>
+          <AdminRefreshControl
+            rows={data}
+            isRefreshing={isRefreshing}
+            onRefresh={refreshList}
+            error={error}
+          />
         </div>
       </div>
 

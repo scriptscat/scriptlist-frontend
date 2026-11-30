@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Button,
   Card,
@@ -30,6 +30,7 @@ import {
 import { APIError } from '@/types/api';
 import { AdminResponsiveList } from '../../components/AdminResponsiveList';
 import type { AdminCardSpec } from '../../components/AdminResponsiveList';
+import { AdminRefreshControl } from '../../components/AdminRefreshControl';
 
 const statusColors: Record<number, string> = {
   0: 'blue',
@@ -83,6 +84,17 @@ export default function AIReviewRecordsClient() {
   );
 
   const { data, isLoading, error, mutate } = useAIReviews(params);
+
+  // useAIReviews 没有 isRefreshing，手动刷新期间用局部状态撑住「刷新中禁用」。
+  const [manualRefreshing, setManualRefreshing] = useState(false);
+  const handleRefresh = useCallback(async () => {
+    setManualRefreshing(true);
+    try {
+      await mutate();
+    } finally {
+      setManualRefreshing(false);
+    }
+  }, [mutate]);
 
   useEffect(() => {
     if (detailID === null) return;
@@ -233,7 +245,17 @@ export default function AIReviewRecordsClient() {
   ];
 
   return (
-    <Card title={t('title')}>
+    <Card
+      title={t('title')}
+      extra={
+        <AdminRefreshControl
+          rows={data?.list ?? []}
+          isRefreshing={manualRefreshing}
+          onRefresh={() => void handleRefresh()}
+          error={error}
+        />
+      }
+    >
       <Form
         form={form}
         layout="inline"

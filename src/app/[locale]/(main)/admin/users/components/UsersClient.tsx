@@ -28,6 +28,7 @@ import type {
   AdminCardSpec,
 } from '../../components/AdminResponsiveList';
 import BanUserModal from '@/components/UserProfile/BanUserModal';
+import { AdminRefreshControl } from '../../components/AdminRefreshControl';
 import { useBanTime } from '@/lib/utils/banTime';
 import UserAPIKeysModal from './UserAPIKeysModal';
 
@@ -318,6 +319,12 @@ export default function UsersClient() {
           >
             {t('search_button')}
           </Button>
+          <AdminRefreshControl
+            rows={data}
+            isRefreshing={isRefreshing}
+            onRefresh={fetchData}
+            error={error}
+          />
         </div>
       </div>
 

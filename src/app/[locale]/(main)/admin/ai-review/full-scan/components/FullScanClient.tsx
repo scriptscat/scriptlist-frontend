@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
   Button,
   Card,
@@ -14,10 +14,12 @@ import {
 import { useTranslations } from 'next-intl';
 import { useFullScanStatus } from '@/lib/api/hooks/useAIReviews';
 import { aiReviewService } from '@/lib/api/services/aiReview';
+import { AdminRefreshControl } from '../../../components/AdminRefreshControl';
 import { APIError } from '@/types/api';
 
 export default function FullScanClient() {
   const t = useTranslations('admin.ai_review.fullscan');
+  const tCommon = useTranslations('admin.common');
   const { data: status, mutate } = useFullScanStatus(3000);
   const [onlyMissing, setOnlyMissing] = useState(false);
   const [reset, setReset] = useState(false);
@@ -25,6 +27,16 @@ export default function FullScanClient() {
   const [endID, setEndID] = useState<number | null>(null);
   const [limit, setLimit] = useState<number | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  // 该页有 3s 轮询，「待刷新」只在手动点击期间显示
+  const [refreshing, setRefreshing] = useState(false);
+  const handleRefresh = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      await mutate();
+    } finally {
+      setRefreshing(false);
+    }
+  }, [mutate]);
 
   const trigger = async () => {
     setSubmitting(true);
@@ -57,7 +69,17 @@ export default function FullScanClient() {
   };
 
   return (
-    <Card title={t('title')}>
+    <Card
+      title={t('title')}
+      extra={
+        <AdminRefreshControl
+          rows={status ? [status] : []}
+          isRefreshing={refreshing}
+          onRefresh={() => void handleRefresh()}
+          label={tCommon('refresh_list')}
+        />
+      }
+    >
       <Descriptions bordered column={1} size="small">
         <Descriptions.Item label={t('running')}>
           {status?.running ? (

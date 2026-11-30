@@ -21,6 +21,7 @@ import { Link } from '@/i18n/routing';
 import { useTableStateLocale } from '../../components/tableState';
 import { AdminResponsiveList } from '../../components/AdminResponsiveList';
 import type { AdminCardSpec } from '../../components/AdminResponsiveList';
+import { AdminRefreshControl } from '../../components/AdminRefreshControl';
 
 export default function ScoresClient() {
   const t = useTranslations('admin.scores');
@@ -186,6 +187,12 @@ export default function ScoresClient() {
           >
             {t('search_button')}
           </Button>
+          <AdminRefreshControl
+            rows={data}
+            isRefreshing={isRefreshing}
+            onRefresh={fetchData}
+            error={error}
+          />
         </div>
       </div>
 

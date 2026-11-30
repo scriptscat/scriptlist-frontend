@@ -9,6 +9,7 @@ import type { ColumnsType } from 'antd/es/table';
 import { Link } from '@/i18n/routing';
 import { useTableStateLocale } from '../../components/tableState';
 import { AdminResponsiveList } from '../../components/AdminResponsiveList';
+import { AdminRefreshControl } from '../../components/AdminRefreshControl';
 import type { AdminCardSpec } from '../../components/AdminResponsiveList';
 
 const REASON_COLORS: Record<string, string> = {
@@ -162,6 +163,12 @@ export default function ScriptReportsPanel() {
             { value: 1, label: tReport('status_pending') },
             { value: 3, label: tReport('status_resolved') },
           ]}
+        />
+        <AdminRefreshControl
+          rows={data}
+          isRefreshing={isRefreshing}
+          onRefresh={refresh}
+          error={error}
         />
       </div>
 

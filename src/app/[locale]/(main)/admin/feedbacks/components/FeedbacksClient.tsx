@@ -23,6 +23,7 @@ import type { ColumnsType } from 'antd/es/table';
 import { useTableStateLocale } from '../../components/tableState';
 import { AdminResponsiveList } from '../../components/AdminResponsiveList';
 import type { AdminCardSpec } from '../../components/AdminResponsiveList';
+import { AdminRefreshControl } from '../../components/AdminRefreshControl';
 
 const REASON_CODES = ['bug', 'unused', 'feature', 'better', 'other'] as const;
 
@@ -200,6 +201,12 @@ export default function FeedbacksClient() {
         >
           {t('hide_empty')}
         </Checkbox>
+        <AdminRefreshControl
+          rows={data}
+          isRefreshing={isRefreshing}
+          onRefresh={fetchData}
+          error={error}
+        />
       </div>
 
       <AdminResponsiveList<FeedbackItem>

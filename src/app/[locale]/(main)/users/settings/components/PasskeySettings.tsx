@@ -21,6 +21,7 @@ import {
   type WebAuthnCredentialItem,
 } from '@/lib/api/services/webauthn';
 import { APIError } from '@/types/api';
+import { AdminRefreshControl } from '../../../admin/components/AdminRefreshControl';
 
 const { Paragraph } = Typography;
 
@@ -33,6 +34,8 @@ export default function PasskeySettings({ embedded }: PasskeySettingsProps) {
 
   const [credentials, setCredentials] = useState<WebAuthnCredentialItem[]>([]);
   const [loading, setLoading] = useState(true);
+  // 手动刷新：与首屏 loading 分开
+  const [refreshing, setRefreshing] = useState(false);
   const [registering, setRegistering] = useState(false);
   const [renameModalOpen, setRenameModalOpen] = useState(false);
   const [renameTarget, setRenameTarget] =
@@ -53,6 +56,15 @@ export default function PasskeySettings({ embedded }: PasskeySettingsProps) {
       setLoading(false);
     }
   }, []);
+
+  const handleRefresh = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      await fetchCredentials();
+    } finally {
+      setRefreshing(false);
+    }
+  }, [fetchCredentials]);
 
   useEffect(() => {
     fetchCredentials();
@@ -188,6 +200,12 @@ export default function PasskeySettings({ embedded }: PasskeySettingsProps) {
               >
                 {t('add')}
               </Button>
+              <AdminRefreshControl
+                rows={credentials}
+                isRefreshing={refreshing}
+                onRefresh={() => void handleRefresh()}
+                compact
+              />
             </div>
             <Paragraph className="!mb-0" type="secondary">
               {t('description')}
@@ -195,7 +213,13 @@ export default function PasskeySettings({ embedded }: PasskeySettingsProps) {
           </div>
         </div>
       ) : (
-        <div className="flex justify-end">
+        <div className="flex items-center justify-end gap-2">
+          <AdminRefreshControl
+            rows={credentials}
+            isRefreshing={refreshing}
+            onRefresh={() => void handleRefresh()}
+            compact
+          />
           <Button
             type="primary"
             size="small"

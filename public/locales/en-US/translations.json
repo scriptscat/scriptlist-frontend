@@ -790,6 +790,13 @@
       "sort_asc": "{field} ascending",
       "sort_desc": "{field} descending",
       "show_full_time": "Tap to show the full time"
+    },
+    "common": {
+      "refresh_list": "Refresh list",
+      "updated_at": "Updated {time}",
+      "added_items": "{count} new",
+      "refresh_failed": "Refresh failed, click to retry",
+      "reload_config": "Reload configuration"
     }
   },
   "auth": {

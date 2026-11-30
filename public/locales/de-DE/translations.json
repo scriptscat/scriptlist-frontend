@@ -790,6 +790,13 @@
       "sort_asc": "{field} aufsteigend",
       "sort_desc": "{field} absteigend",
       "show_full_time": "Tippen, um die genaue Zeit anzuzeigen"
+    },
+    "common": {
+      "refresh_list": "Liste aktualisieren",
+      "updated_at": "Aktualisiert {time}",
+      "added_items": "{count} neu",
+      "refresh_failed": "Aktualisierung fehlgeschlagen, zum Wiederholen klicken",
+      "reload_config": "Konfiguration neu laden"
     }
   },
   "auth": {

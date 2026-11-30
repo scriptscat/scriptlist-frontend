@@ -790,6 +790,13 @@
       "sort_asc": "{field} 升序",
       "sort_desc": "{field} 降序",
       "show_full_time": "点按查看完整时间"
+    },
+    "common": {
+      "refresh_list": "刷新列表",
+      "updated_at": "更新于 {time}",
+      "added_items": "新增 {count} 条",
+      "refresh_failed": "刷新失败，点此重试",
+      "reload_config": "重新读取配置"
     }
   },
   "auth": {

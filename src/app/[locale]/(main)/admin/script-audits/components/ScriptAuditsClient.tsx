@@ -35,6 +35,7 @@ import { APIError } from '@/types/api';
 import { useTableStateLocale } from '../../components/tableState';
 import { AdminResponsiveList } from '../../components/AdminResponsiveList';
 import type { AdminCardSpec } from '../../components/AdminResponsiveList';
+import { AdminRefreshControl } from '../../components/AdminRefreshControl';
 import ScriptAuditAIReview from './ScriptAuditAIReview';
 
 const STATUS_PENDING = 1;
@@ -411,7 +412,12 @@ export default function ScriptAuditsClient() {
           placeholder={t('filter_script_name_placeholder')}
           className="!w-full md:!w-[260px]"
         />
-        <Button onClick={fetchList}>{t('refresh')}</Button>
+        <AdminRefreshControl
+          rows={data}
+          isRefreshing={isRefreshing}
+          onRefresh={fetchList}
+          error={error}
+        />
       </div>
       <AdminResponsiveList<ScriptAuditItem>
         table={

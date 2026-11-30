@@ -12,6 +12,7 @@ import type {
 } from '@/types/api';
 import { useTableStateLocale } from '../../components/tableState';
 import { AdminResponsiveList } from '../../components/AdminResponsiveList';
+import { AdminRefreshControl } from '../../components/AdminRefreshControl';
 import type { AdminCardSpec } from '../../components/AdminResponsiveList';
 import ContentReportActions from './ContentReportActions';
 import ContentReportDrawer from './ContentReportDrawer';
@@ -216,6 +217,12 @@ export default function ContentReportsPanel() {
             { value: 'issue', label: t('content.type_issue') },
             { value: 'issue_comment', label: t('content.type_issue_comment') },
           ]}
+        />
+        <AdminRefreshControl
+          rows={data}
+          isRefreshing={isRefreshing}
+          onRefresh={refresh}
+          error={error}
         />
       </div>
 

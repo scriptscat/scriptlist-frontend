@@ -790,6 +790,13 @@
       "sort_asc": "{field} tăng dần",
       "sort_desc": "{field} giảm dần",
       "show_full_time": "Chạm để xem thời gian đầy đủ"
+    },
+    "common": {
+      "refresh_list": "Làm mới danh sách",
+      "updated_at": "Cập nhật lúc {time}",
+      "added_items": "Mới {count} mục",
+      "refresh_failed": "Làm mới thất bại, nhấn để thử lại",
+      "reload_config": "Đọc lại cấu hình"
     }
   },
   "auth": {

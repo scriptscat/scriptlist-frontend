@@ -16,6 +16,7 @@ import {
 import { useTranslations } from 'next-intl';
 import { LoadingBlock } from '@/components/ui/LoadingBlock';
 import { adminService } from '@/lib/api/services/admin';
+import { AdminRefreshControl } from '../../components/AdminRefreshControl';
 import { scriptService } from '@/lib/api/services/scripts';
 import type {
   AIAPIFormat,
@@ -37,6 +38,7 @@ const toAIAPIFormat = (v?: string): AIAPIFormat =>
 export default function SystemConfigClient() {
   const t = useTranslations('admin.system_config');
   const tLoading = useTranslations('components.loading');
+  const tCommon = useTranslations('admin.common');
   const [initialLoading, setInitialLoading] = useState(true);
   const [saving, setSaving] = useState<string | null>(null);
   const [configs, setConfigs] = useState<Record<string, string>>({});
@@ -68,10 +70,12 @@ export default function SystemConfigClient() {
         map[c.key] = c.value;
       }
       setConfigs(map);
+      return true;
     } catch (err) {
       if (err instanceof APIError) {
         message.error(err.msg);
       }
+      return false;
     } finally {
       if (isInitial) setInitialLoading(false);
     }
@@ -180,6 +184,17 @@ export default function SystemConfigClient() {
     setConfigs((prev) => ({ ...prev, [key]: value }));
   };
 
+  // 只重新读取服务端配置，不提交表单：别人刚改过的值能拿回来，本地未保存的编辑会被覆盖
+  const [reloading, setReloading] = useState(false);
+  const [reloadFailed, setReloadFailed] = useState(false);
+  const handleReloadConfigs = useCallback(async () => {
+    setReloading(true);
+    setReloadFailed(false);
+    const ok = await fetchConfigs();
+    setReloading(false);
+    setReloadFailed(!ok);
+  }, [fetchConfigs]);
+
   // 测试 AI 配置：用当前表单值（可能尚未保存）真发一次调用
   const handleTestAI = async () => {
     setAiTesting(true);
@@ -244,7 +259,16 @@ export default function SystemConfigClient() {
 
   return (
     <div>
-      <h2 className="text-lg font-semibold mb-4">{t('title')}</h2>
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <h2 className="text-lg font-semibold">{t('title')}</h2>
+        <AdminRefreshControl
+          rows={Object.keys(configs)}
+          isRefreshing={reloading}
+          onRefresh={() => void handleReloadConfigs()}
+          error={reloadFailed ? tCommon('refresh_failed') : undefined}
+          label={tCommon('reload_config')}
+        />
+      </div>
 
       <div className="space-y-6">
         {/* Turnstile */}

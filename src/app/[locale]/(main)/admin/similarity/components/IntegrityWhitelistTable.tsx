@@ -20,6 +20,7 @@ import { useIntegrityWhitelist } from '@/lib/api/hooks/similarity';
 import { APIError } from '@/types/api';
 import { useTableStateLocale } from '../../components/tableState';
 import { AdminResponsiveList } from '../../components/AdminResponsiveList';
+import { AdminRefreshControl } from '../../components/AdminRefreshControl';
 import type { AdminCardSpec } from '../../components/AdminResponsiveList';
 
 const PAGE_SIZE = 20;
@@ -133,10 +134,24 @@ export default function IntegrityWhitelistTable() {
 
   return (
     <>
-      <div style={{ marginBottom: 16 }}>
+      <div
+        style={{
+          marginBottom: 16,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 8,
+        }}
+      >
         <Button type="primary" onClick={() => setAddOpen(true)}>
           {t('btn_add')}
         </Button>
+        <AdminRefreshControl
+          rows={data}
+          isRefreshing={isRefreshing}
+          onRefresh={refresh}
+          error={error}
+        />
       </div>
       <AdminResponsiveList<IntegrityWhitelistItem>
         table={

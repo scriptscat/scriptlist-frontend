@@ -20,6 +20,7 @@ import type {
   UserOAuthBindItem,
 } from '@/lib/api/services/oidc';
 import { APIError } from '@/types/api';
+import { AdminRefreshControl } from '../../../admin/components/AdminRefreshControl';
 
 const { Text, Paragraph } = Typography;
 
@@ -35,6 +36,7 @@ export default function OAuthBindSettings({
   const [bindings, setBindings] = useState<UserOAuthBindItem[]>([]);
   const [providers, setProviders] = useState<OIDCProviderInfo[]>([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
 
   const fetchBindings = useCallback(async () => {
     setLoading(true);
@@ -49,6 +51,15 @@ export default function OAuthBindSettings({
       setLoading(false);
     }
   }, []);
+
+  const handleRefresh = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      await fetchBindings();
+    } finally {
+      setRefreshing(false);
+    }
+  }, [fetchBindings]);
 
   useEffect(() => {
     fetchBindings();
@@ -130,7 +141,15 @@ export default function OAuthBindSettings({
           </div>
           <div className="flex-1">
             <div className="flex items-center justify-between gap-3">
-              <h3 className="m-0 mb-1 text-base font-semibold">{t('title')}</h3>
+              <div className="flex items-center gap-2">
+                <h3 className="m-0 text-base font-semibold">{t('title')}</h3>
+                <AdminRefreshControl
+                  rows={bindings}
+                  isRefreshing={refreshing}
+                  onRefresh={() => void handleRefresh()}
+                  compact
+                />
+              </div>
               {availableProviders.length > 0 && (
                 <Dropdown
                   menu={{

@@ -9,6 +9,7 @@ import type { AuditLogItem } from '@/lib/api/services/auditLog';
 import { useAuditLogList } from '@/lib/api/hooks/auditLog';
 import { useResource } from '@/lib/api/hooks/useResource';
 import { useSemDateTime } from '@/lib/utils/semdate';
+import { AdminRefreshControl } from '../../admin/components/AdminRefreshControl';
 
 const { Title, Text } = Typography;
 const PAGE_SIZE = 20;
@@ -28,26 +29,38 @@ export default function AuditLogList({
   const semDateTime = useSemDateTime();
 
   const [currentPage, setCurrentPage] = useState(initialPage);
+  // 首屏沿用 SSR 数据（key 传 null，不发客户端请求）；用户点刷新时才把 key
+  // 变成真实 key 触发重取，这样既有刷新入口，也不白白多一次首屏请求。
+  const [refreshTicket, setRefreshTicket] = useState(0);
 
   const paramsChanged = currentPage !== initialPage;
-
-  const swrParams = paramsChanged
+  const needsFetch = paramsChanged || refreshTicket > 0;
+  const swrParams = needsFetch
     ? {
         page: currentPage,
         size: PAGE_SIZE,
       }
     : null;
 
-  const { data, isInitialLoading, isRefreshing } = useResource(
-    useAuditLogList(swrParams),
-    { hasInitialData: !paramsChanged },
-  );
+  const swr = useAuditLogList(swrParams);
+  const { data, isInitialLoading, isRefreshing, error } = useResource(swr, {
+    hasInitialData: !needsFetch,
+  });
+  // 刷新控件直接接 hook 的 mutate；isValidating 才是「旧数据还在、请求在飞」。
+  const { mutate, isValidating } = swr;
+
+  const handleRefresh = () => {
+    if (swrParams) {
+      void mutate();
+      return;
+    }
+    setRefreshTicket((ticket) => ticket + 1);
+  };
 
   // 旧代码在加载期间把 total 兜底成 0，分页器当场塌成一页、表格闪出「暂无数据」
   // 插画，用户直接丢失自己所在的位置。改成始终兜底到上一份成功的数据：
-  // key 之间的切换由全局 `keepPreviousData` 兜住，而「null key → 第一个真实 key」
-  // 这一跳的上一份数据正好就是 SSR 传进来的 initialList/initialTotal
-  // （回到 initialPage 时 key 变回 null，兜底值同样正确）。
+  // 翻页期间 key 在飞时 SWR 的全局 `keepPreviousData` 让旧数据留在原地；
+  // 首屏（key 刚发出去、data 还没到）兜底值正好是 SSR 传进来的 initialList/initialTotal。
   const displayList = data?.list ?? initialList;
   const displayTotal = data?.total ?? initialTotal;
   const loading = isInitialLoading || isRefreshing;
@@ -96,11 +109,19 @@ export default function AuditLogList({
   return (
     <div className="max-w-6xl mx-auto py-6 px-4">
       <Card className="shadow-sm">
-        <div className="mb-6">
-          <Title level={3} className="!mb-1">
-            {t('title')}
-          </Title>
-          <Text type="secondary">{t('description')}</Text>
+        <div className="mb-6 flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <Title level={3} className="!mb-1">
+              {t('title')}
+            </Title>
+            <Text type="secondary">{t('description')}</Text>
+          </div>
+          <AdminRefreshControl
+            rows={displayList}
+            isRefreshing={isValidating}
+            onRefresh={handleRefresh}
+            error={error}
+          />
         </div>
 
         <Table

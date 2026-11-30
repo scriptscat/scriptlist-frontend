@@ -790,6 +790,13 @@
       "sort_asc": "{field}: по возрастанию",
       "sort_desc": "{field}: по убыванию",
       "show_full_time": "Нажмите, чтобы увидеть точное время"
+    },
+    "common": {
+      "refresh_list": "Обновить список",
+      "updated_at": "Обновлено в {time}",
+      "added_items": "Новых: {count}",
+      "refresh_failed": "Не удалось обновить, нажмите для повтора",
+      "reload_config": "Перечитать конфигурацию"
     }
   },
   "auth": {

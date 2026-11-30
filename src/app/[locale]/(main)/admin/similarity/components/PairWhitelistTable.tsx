@@ -11,6 +11,7 @@ import { usePairWhitelist } from '@/lib/api/hooks/similarity';
 import { APIError } from '@/types/api';
 import { useTableStateLocale } from '../../components/tableState';
 import { AdminResponsiveList } from '../../components/AdminResponsiveList';
+import { AdminRefreshControl } from '../../components/AdminRefreshControl';
 import type { AdminCardSpec } from '../../components/AdminResponsiveList';
 
 const PAGE_SIZE = 20;
@@ -119,36 +120,46 @@ export default function PairWhitelistTable() {
   ];
 
   return (
-    <AdminResponsiveList<PairWhitelistItem>
-      table={
-        <Table
-          rowKey="id"
-          columns={columns}
-          dataSource={data}
-          loading={isLoading || isRefreshing}
-          locale={tableLocale}
-          pagination={{
-            current: page,
-            pageSize: PAGE_SIZE,
-            total,
-            onChange: setPage,
-            showSizeChanger: false,
-          }}
+    <>
+      <div className="mb-3 flex justify-end">
+        <AdminRefreshControl
+          rows={data}
+          isRefreshing={isRefreshing}
+          onRefresh={refresh}
+          error={error}
         />
-      }
-      rows={data}
-      rowKey="id"
-      card={toCard}
-      isLoading={isLoading}
-      isRefreshing={isRefreshing}
-      error={error}
-      onRetry={refresh}
-      pagination={{
-        current: page,
-        total,
-        pageSize: PAGE_SIZE,
-        onChange: setPage,
-      }}
-    />
+      </div>
+      <AdminResponsiveList<PairWhitelistItem>
+        table={
+          <Table
+            rowKey="id"
+            columns={columns}
+            dataSource={data}
+            loading={isLoading || isRefreshing}
+            locale={tableLocale}
+            pagination={{
+              current: page,
+              pageSize: PAGE_SIZE,
+              total,
+              onChange: setPage,
+              showSizeChanger: false,
+            }}
+          />
+        }
+        rows={data}
+        rowKey="id"
+        card={toCard}
+        isLoading={isLoading}
+        isRefreshing={isRefreshing}
+        error={error}
+        onRetry={refresh}
+        pagination={{
+          current: page,
+          total,
+          pageSize: PAGE_SIZE,
+          onChange: setPage,
+        }}
+      />
+    </>
   );
 }

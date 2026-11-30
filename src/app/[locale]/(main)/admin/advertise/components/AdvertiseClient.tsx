@@ -43,6 +43,7 @@ import { APIError } from '@/types/api';
 import { useTableStateLocale } from '../../components/tableState';
 import { AdminResponsiveList } from '../../components/AdminResponsiveList';
 import type { AdminCardSpec } from '../../components/AdminResponsiveList';
+import { AdminRefreshControl } from '../../components/AdminRefreshControl';
 import { AD_SLOT_KEYS, getAdSlotMeta } from '@/components/AdSlot/slots';
 import {
   crossSlotAggregateCount,
@@ -646,9 +647,17 @@ export default function AdvertiseClient() {
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-semibold">{t('title')}</h2>
-        <Button type="primary" icon={<PlusOutlined />} onClick={handleCreate}>
-          {t('action_create')}
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button type="primary" icon={<PlusOutlined />} onClick={handleCreate}>
+            {t('action_create')}
+          </Button>
+          <AdminRefreshControl
+            rows={data}
+            isRefreshing={isRefreshing}
+            onRefresh={fetchData}
+            error={error}
+          />
+        </div>
       </div>
 
       <Alert

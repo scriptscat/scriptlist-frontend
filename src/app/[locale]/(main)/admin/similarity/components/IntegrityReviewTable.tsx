@@ -15,6 +15,7 @@ import { useIntegrityReviews } from '@/lib/api/hooks/similarity';
 import { APIError } from '@/types/api';
 import { useTableStateLocale } from '../../components/tableState';
 import { AdminResponsiveList } from '../../components/AdminResponsiveList';
+import { AdminRefreshControl } from '../../components/AdminRefreshControl';
 import type { AdminCardSpec } from '../../components/AdminResponsiveList';
 import ResolveReviewModal from './ResolveReviewModal';
 
@@ -138,6 +139,14 @@ export default function IntegrityReviewTable() {
 
   return (
     <>
+      <div className="mb-3 flex justify-end">
+        <AdminRefreshControl
+          rows={data}
+          isRefreshing={isRefreshing}
+          onRefresh={refresh}
+          error={error}
+        />
+      </div>
       <AdminResponsiveList<IntegrityReviewItem>
         table={
           <Table

@@ -36,6 +36,7 @@ import {
   type APIKeyStatus,
 } from '@/lib/api/services/user';
 import { APIError } from '@/types/api';
+import { AdminRefreshControl } from '../../../admin/components/AdminRefreshControl';
 
 const { Text } = Typography;
 
@@ -82,6 +83,8 @@ export default function ApiKeySettings() {
   const [availableScopes, setAvailableScopes] =
     useState<APIKeyScope[]>(BASIC_SCOPES);
   const [loading, setLoading] = useState(true);
+  // 手动刷新：与首屏 loading 分开，避免整块占位闪一下
+  const [refreshing, setRefreshing] = useState(false);
   const [loadError, setLoadError] = useState<string>('');
   const [filter, setFilter] = useState<FilterStatus>('all');
 
@@ -125,6 +128,15 @@ export default function ApiKeySettings() {
       setLoading(false);
     }
   }, [t]);
+
+  const handleRefresh = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      await fetchKeys();
+    } finally {
+      setRefreshing(false);
+    }
+  }, [fetchKeys]);
 
   useEffect(() => {
     void fetchKeys();
@@ -301,6 +313,13 @@ export default function ApiKeySettings() {
           </Text>
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-2">
+          <AdminRefreshControl
+            rows={keys}
+            isRefreshing={refreshing}
+            onRefresh={() => void handleRefresh()}
+            error={loadError || undefined}
+            compact
+          />
           <Button
             icon={<CodeOutlined />}
             onClick={() => setUsageOpen((v) => !v)}
@@ -380,7 +399,7 @@ export default function ApiKeySettings() {
       </div>
 
       {/* 列表主体 */}
-      {loading ? (
+      {loading && keys.length === 0 ? (
         <div className="flex min-h-[200px] items-center justify-center">
           <Spin />
         </div>
