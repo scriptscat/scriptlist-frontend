@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Button, message, Modal, Space, Table } from 'antd';
+import { Button, message, Modal, Space } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/routing';
@@ -11,6 +11,8 @@ import { usePairWhitelist } from '@/lib/api/hooks/similarity';
 import { APIError } from '@/types/api';
 import { useTableStateLocale } from '../../components/tableState';
 import { AdminResponsiveList } from '../../components/AdminResponsiveList';
+import { AdminFilterBar } from '../../components/AdminListPage';
+import { AdminTable } from '../../components/AdminTable';
 import { AdminRefreshControl } from '../../components/AdminRefreshControl';
 import type { AdminCardSpec } from '../../components/AdminResponsiveList';
 
@@ -121,17 +123,17 @@ export default function PairWhitelistTable() {
 
   return (
     <>
-      <div className="mb-3 flex justify-end">
+      <AdminFilterBar align="end">
         <AdminRefreshControl
           rows={data}
           isRefreshing={isRefreshing}
           onRefresh={refresh}
           error={error}
         />
-      </div>
+      </AdminFilterBar>
       <AdminResponsiveList<PairWhitelistItem>
         table={
-          <Table
+          <AdminTable
             rowKey="id"
             columns={columns}
             dataSource={data}

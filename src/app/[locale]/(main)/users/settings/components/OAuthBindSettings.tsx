@@ -8,7 +8,6 @@ import {
   Empty,
   message,
   Popconfirm,
-  Table,
   Typography,
 } from 'antd';
 import { LinkOutlined, PlusOutlined } from '@ant-design/icons';
@@ -21,6 +20,7 @@ import type {
 } from '@/lib/api/services/oidc';
 import { APIError } from '@/types/api';
 import { AdminRefreshControl } from '../../../admin/components/AdminRefreshControl';
+import { AdminTable } from '../../../admin/components/AdminTable';
 
 const { Text, Paragraph } = Typography;
 
@@ -140,32 +140,32 @@ export default function OAuthBindSettings({
             <LinkOutlined />
           </div>
           <div className="flex-1">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                <h3 className="m-0 text-base font-semibold">{t('title')}</h3>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="m-0 text-base font-semibold">{t('title')}</h3>
+              <div className="flex flex-none flex-wrap items-center gap-2">
                 <AdminRefreshControl
                   rows={bindings}
                   isRefreshing={refreshing}
                   onRefresh={() => void handleRefresh()}
                   compact
                 />
+                {availableProviders.length > 0 && (
+                  <Dropdown
+                    menu={{
+                      items: availableProviders.map((p) => ({
+                        key: p.id,
+                        label: p.name,
+                        onClick: () => handleBind(p.id),
+                      })),
+                    }}
+                    trigger={['click']}
+                  >
+                    <Button type="primary" size="small" icon={<PlusOutlined />}>
+                      {t('bind_new')}
+                    </Button>
+                  </Dropdown>
+                )}
               </div>
-              {availableProviders.length > 0 && (
-                <Dropdown
-                  menu={{
-                    items: availableProviders.map((p) => ({
-                      key: p.id,
-                      label: p.name,
-                      onClick: () => handleBind(p.id),
-                    })),
-                  }}
-                  trigger={['click']}
-                >
-                  <Button type="primary" size="small" icon={<PlusOutlined />}>
-                    {t('bind_new')}
-                  </Button>
-                </Dropdown>
-              )}
             </div>
             <Paragraph className="!mb-0" type="secondary">
               {t('description')}
@@ -173,8 +173,14 @@ export default function OAuthBindSettings({
           </div>
         </div>
       ) : (
-        availableProviders.length > 0 && (
-          <div className="flex justify-end">
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <AdminRefreshControl
+            rows={bindings}
+            isRefreshing={refreshing}
+            onRefresh={() => void handleRefresh()}
+            compact
+          />
+          {availableProviders.length > 0 && (
             <Dropdown
               menu={{
                 items: availableProviders.map((p) => ({
@@ -189,12 +195,12 @@ export default function OAuthBindSettings({
                 {t('bind_new')}
               </Button>
             </Dropdown>
-          </div>
-        )
+          )}
+        </div>
       )}
 
       <Card bordered>
-        <Table
+        <AdminTable
           columns={columns}
           dataSource={bindings}
           rowKey="id"

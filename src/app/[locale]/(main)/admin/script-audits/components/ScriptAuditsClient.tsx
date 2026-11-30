@@ -13,7 +13,6 @@ import {
   Select,
   Space,
   Switch,
-  Table,
   Tag,
   message,
 } from 'antd';
@@ -35,7 +34,8 @@ import { APIError } from '@/types/api';
 import { useTableStateLocale } from '../../components/tableState';
 import { AdminResponsiveList } from '../../components/AdminResponsiveList';
 import type { AdminCardSpec } from '../../components/AdminResponsiveList';
-import { AdminRefreshControl } from '../../components/AdminRefreshControl';
+import { AdminListPage, AdminFilterBar } from '../../components/AdminListPage';
+import { AdminTable } from '../../components/AdminTable';
 import ScriptAuditAIReview from './ScriptAuditAIReview';
 
 const STATUS_PENDING = 1;
@@ -349,108 +349,113 @@ export default function ScriptAuditsClient() {
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-center gap-2">
-        {/* 「标签：控件」成组，窄屏换行时不分开 */}
-        <span className="flex items-center gap-2">
-          <span>
-            {t('filter_status')}
-            {':'}
-          </span>
-          <Select<StatusFilter>
-            aria-label={t('filter_status')}
-            value={statusFilter}
-            style={{ width: 140 }}
-            onChange={(v) => {
-              setPage(1);
-              setStatusFilter(v);
-            }}
-            options={[
-              { value: 0, label: t('filter_all') },
-              { value: STATUS_PENDING, label: t('status_pending') },
-              { value: STATUS_APPROVED, label: t('status_approved') },
-              { value: STATUS_REJECTED, label: t('status_rejected') },
-            ]}
-          />
-        </span>
-        <span className="flex items-center gap-2">
-          <span>
-            {t('col_script_audit_status')}
-            {':'}
-          </span>
-          <Select<ScriptAuditFilter>
-            aria-label={t('col_script_audit_status')}
-            value={scriptAuditFilter}
-            style={{ width: 140 }}
-            onChange={(v) => {
-              setPage(1);
-              setScriptAuditFilter(v);
-            }}
-            options={[
-              { value: SCRIPT_AUDIT_FILTER_ALL, label: t('filter_all') },
-              {
-                value: SCRIPT_AUDIT_FILTER_AUDITING,
-                label: t('script_auditing'),
-              },
-              {
-                value: SCRIPT_AUDIT_FILTER_NOT_AUDITING,
-                label: t('script_not_auditing'),
-              },
-            ]}
-          />
-        </span>
-        <Input.Search
-          allowClear
-          value={scriptNameInput}
-          onChange={(e) => {
-            setScriptNameInput(e.target.value);
-            if (e.target.value === '' && scriptNameFilter !== '') {
-              setPage(1);
-              setScriptNameFilter('');
-            }
-          }}
-          onSearch={handleScriptNameSearch}
-          placeholder={t('filter_script_name_placeholder')}
-          className="!w-full md:!w-[260px]"
-        />
-        <AdminRefreshControl
-          rows={data}
-          isRefreshing={isRefreshing}
-          onRefresh={fetchList}
-          error={error}
-        />
-      </div>
-      <AdminResponsiveList<ScriptAuditItem>
-        table={
-          <Table<ScriptAuditItem>
-            rowKey="id"
-            columns={columns}
-            dataSource={data}
-            loading={isLoading || isRefreshing}
-            locale={tableLocale}
-            onChange={handleTableChange}
-            pagination={{
-              current: page,
-              pageSize: size,
-              total,
-              onChange: (p) => setPage(p),
-              showSizeChanger: false,
-            }}
-          />
-        }
-        rows={data}
-        rowKey="id"
-        card={toCard}
-        isLoading={isLoading}
-        isRefreshing={isRefreshing}
-        error={error}
-        onRetry={fetchList}
-        pagination={{
-          current: page,
-          total,
-          pageSize: size,
-          onChange: setPage,
+      <AdminListPage
+        title={t('title')}
+        total={total}
+        refresh={{
+          rows: data,
+          isRefreshing,
+          onRefresh: fetchList,
+          error,
         }}
-      />
+      >
+        <AdminFilterBar>
+          {/* 「标签：控件」成组，窄屏换行时不分开 */}
+          <span className="flex items-center gap-2">
+            <span>
+              {t('filter_status')}
+              {':'}
+            </span>
+            <Select<StatusFilter>
+              aria-label={t('filter_status')}
+              value={statusFilter}
+              style={{ width: 140 }}
+              onChange={(v) => {
+                setPage(1);
+                setStatusFilter(v);
+              }}
+              options={[
+                { value: 0, label: t('filter_all') },
+                { value: STATUS_PENDING, label: t('status_pending') },
+                { value: STATUS_APPROVED, label: t('status_approved') },
+                { value: STATUS_REJECTED, label: t('status_rejected') },
+              ]}
+            />
+          </span>
+          <span className="flex items-center gap-2">
+            <span>
+              {t('col_script_audit_status')}
+              {':'}
+            </span>
+            <Select<ScriptAuditFilter>
+              aria-label={t('col_script_audit_status')}
+              value={scriptAuditFilter}
+              style={{ width: 140 }}
+              onChange={(v) => {
+                setPage(1);
+                setScriptAuditFilter(v);
+              }}
+              options={[
+                { value: SCRIPT_AUDIT_FILTER_ALL, label: t('filter_all') },
+                {
+                  value: SCRIPT_AUDIT_FILTER_AUDITING,
+                  label: t('script_auditing'),
+                },
+                {
+                  value: SCRIPT_AUDIT_FILTER_NOT_AUDITING,
+                  label: t('script_not_auditing'),
+                },
+              ]}
+            />
+          </span>
+          <Input.Search
+            allowClear
+            value={scriptNameInput}
+            onChange={(e) => {
+              setScriptNameInput(e.target.value);
+              if (e.target.value === '' && scriptNameFilter !== '') {
+                setPage(1);
+                setScriptNameFilter('');
+              }
+            }}
+            onSearch={handleScriptNameSearch}
+            placeholder={t('filter_script_name_placeholder')}
+            className="!w-full md:!w-[260px]"
+          />
+        </AdminFilterBar>
+        <AdminResponsiveList<ScriptAuditItem>
+          table={
+            <AdminTable<ScriptAuditItem>
+              rowKey="id"
+              columns={columns}
+              dataSource={data}
+              loading={isLoading || isRefreshing}
+              locale={tableLocale}
+              onChange={handleTableChange}
+              pagination={{
+                current: page,
+                pageSize: size,
+                total,
+                onChange: (p) => setPage(p),
+                showSizeChanger: false,
+              }}
+            />
+          }
+          rows={data}
+          rowKey="id"
+          card={toCard}
+          isLoading={isLoading}
+          isRefreshing={isRefreshing}
+          error={error}
+          onRetry={fetchList}
+          pagination={{
+            current: page,
+            total,
+            pageSize: size,
+            onChange: setPage,
+          }}
+        />
+      </AdminListPage>
 
       <Drawer
         title={t('drawer_title')}

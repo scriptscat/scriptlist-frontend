@@ -1,6 +1,6 @@
 'use client';
 
-import { Table, Card, Typography } from 'antd';
+import { Card, Typography } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { useState } from 'react';
 import { Link } from '@/i18n/routing';
@@ -10,6 +10,7 @@ import { useAuditLogList } from '@/lib/api/hooks/auditLog';
 import { useResource } from '@/lib/api/hooks/useResource';
 import { useSemDateTime } from '@/lib/utils/semdate';
 import { AdminRefreshControl } from '../../admin/components/AdminRefreshControl';
+import { AdminTable } from '../../admin/components/AdminTable';
 
 const { Title, Text } = Typography;
 const PAGE_SIZE = 20;
@@ -124,7 +125,7 @@ export default function AuditLogList({
           />
         </div>
 
-        <Table
+        <AdminTable
           columns={columns}
           dataSource={displayList}
           rowKey="id"

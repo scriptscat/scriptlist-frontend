@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Select, Table, Tag } from 'antd';
+import { Select, Tag } from 'antd';
 import { useTranslations } from 'next-intl';
 import type { AdminReportItem } from '@/lib/api/services/admin';
 import { useAdminReports } from '@/lib/api/hooks/admin';
@@ -10,6 +10,8 @@ import { Link } from '@/i18n/routing';
 import { useTableStateLocale } from '../../components/tableState';
 import { AdminResponsiveList } from '../../components/AdminResponsiveList';
 import { AdminRefreshControl } from '../../components/AdminRefreshControl';
+import { AdminFilterBar } from '../../components/AdminListPage';
+import { AdminTable } from '../../components/AdminTable';
 import type { AdminCardSpec } from '../../components/AdminResponsiveList';
 
 const REASON_COLORS: Record<string, string> = {
@@ -152,7 +154,7 @@ export default function ScriptReportsPanel() {
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-center justify-end gap-2">
+      <AdminFilterBar align="end">
         <Select
           allowClear
           placeholder={t('filter_status')}
@@ -170,11 +172,11 @@ export default function ScriptReportsPanel() {
           onRefresh={refresh}
           error={error}
         />
-      </div>
+      </AdminFilterBar>
 
       <AdminResponsiveList<AdminReportItem>
         table={
-          <Table
+          <AdminTable
             columns={columns}
             dataSource={data}
             rowKey="id"

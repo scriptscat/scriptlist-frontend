@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Button, Drawer, message, Space, Table, Tag, Typography } from 'antd';
+import { Button, Drawer, message, Space, Tag, Typography } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { useTranslations } from 'next-intl';
 import MonacoEditor from '@/components/MonacoEditor';
@@ -15,6 +15,8 @@ import { useIntegrityReviews } from '@/lib/api/hooks/similarity';
 import { APIError } from '@/types/api';
 import { useTableStateLocale } from '../../components/tableState';
 import { AdminResponsiveList } from '../../components/AdminResponsiveList';
+import { AdminFilterBar } from '../../components/AdminListPage';
+import { AdminTable } from '../../components/AdminTable';
 import { AdminRefreshControl } from '../../components/AdminRefreshControl';
 import type { AdminCardSpec } from '../../components/AdminResponsiveList';
 import ResolveReviewModal from './ResolveReviewModal';
@@ -139,17 +141,17 @@ export default function IntegrityReviewTable() {
 
   return (
     <>
-      <div className="mb-3 flex justify-end">
+      <AdminFilterBar align="end">
         <AdminRefreshControl
           rows={data}
           isRefreshing={isRefreshing}
           onRefresh={refresh}
           error={error}
         />
-      </div>
+      </AdminFilterBar>
       <AdminResponsiveList<IntegrityReviewItem>
         table={
-          <Table
+          <AdminTable
             rowKey="id"
             columns={columns}
             dataSource={visibleData}

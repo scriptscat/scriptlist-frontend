@@ -9,7 +9,6 @@ import {
   Modal,
   Popconfirm,
   Select,
-  Table,
   Tabs,
   Tag,
 } from 'antd';
@@ -27,7 +26,8 @@ import type { ColumnsType } from 'antd/es/table';
 import { useTableStateLocale } from '../../components/tableState';
 import { AdminResponsiveList } from '../../components/AdminResponsiveList';
 import type { AdminCardSpec } from '../../components/AdminResponsiveList';
-import { AdminRefreshControl } from '../../components/AdminRefreshControl';
+import { AdminListPage } from '../../components/AdminListPage';
+import { AdminTable } from '../../components/AdminTable';
 
 const LOCALES = ['zh-CN', 'en-US'];
 
@@ -268,51 +268,52 @@ export default function AnnouncementsClient() {
 
   return (
     <div>
-      <div className="mb-4 flex justify-between items-center">
-        <h2 className="text-lg font-semibold">{t('title')}</h2>
-        <div className="flex items-center gap-2">
+      <AdminListPage
+        title={t('title')}
+        total={total}
+        refresh={{
+          rows: data,
+          isRefreshing,
+          onRefresh: fetchData,
+          error,
+        }}
+        actions={
           <Button type="primary" icon={<PlusOutlined />} onClick={handleCreate}>
             {t('action_create')}
           </Button>
-          <AdminRefreshControl
-            rows={data}
-            isRefreshing={isRefreshing}
-            onRefresh={fetchData}
-            error={error}
-          />
-        </div>
-      </div>
-
-      <AdminResponsiveList<AdminAnnouncement>
-        table={
-          <Table
-            columns={columns}
-            dataSource={data}
-            rowKey="id"
-            loading={isLoading || isRefreshing}
-            locale={tableLocale}
-            pagination={{
-              current: page,
-              total,
-              pageSize: 20,
-              onChange: setPage,
-            }}
-          />
         }
-        rows={data}
-        rowKey="id"
-        card={toCard}
-        isLoading={isLoading}
-        isRefreshing={isRefreshing}
-        error={error}
-        onRetry={fetchData}
-        pagination={{
-          current: page,
-          total,
-          pageSize: 20,
-          onChange: setPage,
-        }}
-      />
+      >
+        <AdminResponsiveList<AdminAnnouncement>
+          table={
+            <AdminTable
+              columns={columns}
+              dataSource={data}
+              rowKey="id"
+              loading={isLoading || isRefreshing}
+              locale={tableLocale}
+              pagination={{
+                current: page,
+                total,
+                pageSize: 20,
+                onChange: setPage,
+              }}
+            />
+          }
+          rows={data}
+          rowKey="id"
+          card={toCard}
+          isLoading={isLoading}
+          isRefreshing={isRefreshing}
+          error={error}
+          onRetry={fetchData}
+          pagination={{
+            current: page,
+            total,
+            pageSize: 20,
+            onChange: setPage,
+          }}
+        />
+      </AdminListPage>
 
       <Modal
         title={editing ? t('edit_title') : t('create_title')}

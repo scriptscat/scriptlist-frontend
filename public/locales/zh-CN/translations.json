@@ -796,7 +796,8 @@
       "updated_at": "更新于 {time}",
       "added_items": "新增 {count} 条",
       "refresh_failed": "刷新失败，点此重试",
-      "reload_config": "重新读取配置"
+      "reload_config": "重新读取配置",
+      "total": "共 {count} 条"
     }
   },
   "auth": {

@@ -8,7 +8,6 @@ import {
   message,
   Popconfirm,
   Select,
-  Table,
   Tooltip,
 } from 'antd';
 import type { CheckboxChangeEvent } from 'antd/es/checkbox';
@@ -23,7 +22,8 @@ import type { ColumnsType } from 'antd/es/table';
 import { useTableStateLocale } from '../../components/tableState';
 import { AdminResponsiveList } from '../../components/AdminResponsiveList';
 import type { AdminCardSpec } from '../../components/AdminResponsiveList';
-import { AdminRefreshControl } from '../../components/AdminRefreshControl';
+import { AdminListPage } from '../../components/AdminListPage';
+import { AdminTable } from '../../components/AdminTable';
 
 const REASON_CODES = ['bug', 'unused', 'feature', 'better', 'other'] as const;
 
@@ -162,83 +162,85 @@ export default function FeedbacksClient() {
 
   return (
     <div>
-      <div className="mb-4">
-        <h2 className="text-lg font-semibold">{t('title')}</h2>
-      </div>
-
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        <Input.Search
-          className="w-full md:w-60"
-          allowClear
-          placeholder={t('search_content_placeholder')}
-          defaultValue={keyword}
-          onSearch={(value) => {
-            setKeyword(value);
-            setPage(1);
-          }}
-        />
-        <Select
-          className="w-40 max-w-full"
-          value={reason}
-          onChange={(value) => {
-            setReason(value);
-            setPage(1);
-          }}
-          options={[
-            { value: '', label: t('reason_filter_all') },
-            ...REASON_CODES.map((code) => ({
-              value: code,
-              label: t(`reasons.${code}`),
-            })),
-          ]}
-        />
-        <Checkbox
-          checked={hideEmpty}
-          onChange={(e: CheckboxChangeEvent) => {
-            setHideEmpty(e.target.checked);
-            setPage(1);
-          }}
-        >
-          {t('hide_empty')}
-        </Checkbox>
-        <AdminRefreshControl
-          rows={data}
-          isRefreshing={isRefreshing}
-          onRefresh={fetchData}
-          error={error}
-        />
-      </div>
-
-      <AdminResponsiveList<FeedbackItem>
-        table={
-          <Table
-            columns={columns}
-            dataSource={data}
-            rowKey="id"
-            loading={isLoading || isRefreshing}
-            locale={tableLocale}
-            pagination={{
-              current: page,
-              total,
-              pageSize: 20,
-              onChange: setPage,
-            }}
-          />
-        }
-        rows={data}
-        rowKey="id"
-        card={toCard}
-        isLoading={isLoading}
-        isRefreshing={isRefreshing}
-        error={error}
-        onRetry={fetchData}
-        pagination={{
-          current: page,
-          total,
-          pageSize: 20,
-          onChange: setPage,
+      <AdminListPage
+        title={t('title')}
+        total={total}
+        refresh={{
+          rows: data,
+          isRefreshing,
+          onRefresh: fetchData,
+          error,
         }}
-      />
+        filters={
+          <>
+            <Input.Search
+              className="w-full md:w-60"
+              allowClear
+              placeholder={t('search_content_placeholder')}
+              defaultValue={keyword}
+              onSearch={(value) => {
+                setKeyword(value);
+                setPage(1);
+              }}
+            />
+            <Select
+              className="w-40 max-w-full"
+              value={reason}
+              onChange={(value) => {
+                setReason(value);
+                setPage(1);
+              }}
+              options={[
+                { value: '', label: t('reason_filter_all') },
+                ...REASON_CODES.map((code) => ({
+                  value: code,
+                  label: t(`reasons.${code}`),
+                })),
+              ]}
+            />
+            <Checkbox
+              checked={hideEmpty}
+              onChange={(e: CheckboxChangeEvent) => {
+                setHideEmpty(e.target.checked);
+                setPage(1);
+              }}
+            >
+              {t('hide_empty')}
+            </Checkbox>
+          </>
+        }
+      >
+        <AdminResponsiveList<FeedbackItem>
+          table={
+            <AdminTable
+              columns={columns}
+              dataSource={data}
+              rowKey="id"
+              loading={isLoading || isRefreshing}
+              locale={tableLocale}
+              pagination={{
+                current: page,
+                total,
+                pageSize: 20,
+                onChange: setPage,
+              }}
+            />
+          }
+          rows={data}
+          rowKey="id"
+          card={toCard}
+          isLoading={isLoading}
+          isRefreshing={isRefreshing}
+          error={error}
+          onRetry={fetchData}
+          pagination={{
+            current: page,
+            total,
+            pageSize: 20,
+            onChange: setPage,
+          }}
+        />
+      </AdminListPage>
     </div>
   );
 }

@@ -13,7 +13,6 @@ import {
   Select,
   Space,
   Spin,
-  Table,
   Tag,
   Upload,
 } from 'antd';
@@ -35,7 +34,8 @@ import type { ColumnsType } from 'antd/es/table';
 import { useTableStateLocale } from '../../components/tableState';
 import { AdminResponsiveList } from '../../components/AdminResponsiveList';
 import type { AdminCardSpec } from '../../components/AdminResponsiveList';
-import { AdminRefreshControl } from '../../components/AdminRefreshControl';
+import { AdminListPage } from '../../components/AdminListPage';
+import { AdminTable } from '../../components/AdminTable';
 import { API_CONFIG } from '@/lib/api/config';
 import ProviderIcon from '@/components/ProviderIcon';
 
@@ -489,9 +489,16 @@ export default function OIDCProvidersClient() {
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-semibold">{t('title')}</h2>
-        <div className="flex items-center gap-2">
+      <AdminListPage
+        title={t('title')}
+        total={total}
+        refresh={{
+          rows: data,
+          isRefreshing,
+          onRefresh: refresh,
+          error,
+        }}
+        actions={
           <Button
             type="primary"
             icon={<PlusOutlined />}
@@ -503,45 +510,39 @@ export default function OIDCProvidersClient() {
           >
             {t('create_button')}
           </Button>
-          <AdminRefreshControl
-            rows={data}
-            isRefreshing={isRefreshing}
-            onRefresh={refresh}
-            error={error}
-          />
-        </div>
-      </div>
-
-      <AdminResponsiveList<OIDCProviderItem>
-        table={
-          <Table
-            columns={columns}
-            dataSource={data}
-            rowKey="id"
-            loading={isLoading || isRefreshing}
-            locale={tableLocale}
-            pagination={{
-              current: page,
-              total,
-              pageSize: 20,
-              onChange: setPage,
-            }}
-          />
         }
-        rows={data}
-        rowKey="id"
-        card={toCard}
-        isLoading={isLoading}
-        isRefreshing={isRefreshing}
-        error={error}
-        onRetry={refresh}
-        pagination={{
-          current: page,
-          total,
-          pageSize: 20,
-          onChange: setPage,
-        }}
-      />
+      >
+        <AdminResponsiveList<OIDCProviderItem>
+          table={
+            <AdminTable
+              columns={columns}
+              dataSource={data}
+              rowKey="id"
+              loading={isLoading || isRefreshing}
+              locale={tableLocale}
+              pagination={{
+                current: page,
+                total,
+                pageSize: 20,
+                onChange: setPage,
+              }}
+            />
+          }
+          rows={data}
+          rowKey="id"
+          card={toCard}
+          isLoading={isLoading}
+          isRefreshing={isRefreshing}
+          error={error}
+          onRetry={refresh}
+          pagination={{
+            current: page,
+            total,
+            pageSize: 20,
+            onChange: setPage,
+          }}
+        />
+      </AdminListPage>
 
       {/* Create Modal */}
       <Modal

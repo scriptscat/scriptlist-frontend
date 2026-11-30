@@ -1,6 +1,12 @@
 /** @vitest-environment jsdom */
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 
 // 用一个小 store 模拟 SWR：mutate 写入新值后，订阅的组件必须重渲染。
 // 真实 useWebhook 是 useSWR，mutateWebhook(data) 会更新缓存并触发重渲染。
@@ -49,6 +55,12 @@ describe('WebhookSettings 刷新密钥后的展示', () => {
     Object.assign(navigator, {
       clipboard: { writeText: vi.fn(async () => undefined) },
     });
+  });
+
+  // 必须卸载：组件里的 store 订阅与 antd 弹窗会在测试结束后继续调度渲染，
+  // jsdom 已销毁时会抛 "window is not defined"（vitest 记为 unhandled error）。
+  afterEach(() => {
+    cleanup();
   });
 
   it('刷新密钥后，界面展示（可复制）的 Secret 必须是刷新后的新值', async () => {

@@ -11,7 +11,6 @@ import {
   Popconfirm,
   Select,
   Space,
-  Table,
   Tag,
 } from 'antd';
 import { SearchOutlined } from '@ant-design/icons';
@@ -28,7 +27,8 @@ import type {
   AdminCardAction,
   AdminCardSpec,
 } from '../../components/AdminResponsiveList';
-import { AdminRefreshControl } from '../../components/AdminRefreshControl';
+import { AdminListPage } from '../../components/AdminListPage';
+import { AdminTable } from '../../components/AdminTable';
 import type { ColumnsType, TableProps } from 'antd/es/table';
 import { Link } from '@/i18n/routing';
 import dayjs from 'dayjs';
@@ -507,106 +507,109 @@ export default function ScriptsClient() {
 
   return (
     <div>
-      <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <h2 className="text-lg font-semibold">{t('title')}</h2>
-        <div className="grid grid-cols-2 gap-2 md:flex md:items-center">
-          <Select<ScriptStatusFilter>
-            placeholder={t('filter_status')}
-            aria-label={t('filter_status')}
-            allowClear
-            className="!w-full md:!w-[120px]"
-            value={statusFilter}
-            onChange={(val) => {
-              setStatusFilter(val);
-              setPage(1);
-            }}
-            options={[
-              { value: STATUS_ACTIVE, label: t('status_active') },
-              { value: STATUS_DELETED, label: t('status_deleted') },
-            ]}
-          />
-          <Select
-            value={searchField}
-            onChange={setSearchField}
-            className="!w-full md:!w-[120px]"
-            options={[
-              { value: 'name', label: t('search_field_name') },
-              { value: 'description', label: t('search_field_description') },
-              { value: 'content', label: t('search_field_content') },
-            ]}
-          />
-          <Input
-            placeholder={t('search_placeholder')}
-            value={keyword}
-            onChange={(e) => setKeyword(e.target.value)}
-            onPressEnter={handleSearch}
-            className="md:!w-[250px]"
-          />
-          <Button
-            type="primary"
-            icon={<SearchOutlined />}
-            onClick={handleSearch}
-          >
-            {t('search_button')}
-          </Button>
-          <AdminRefreshControl
-            rows={data}
-            isRefreshing={isRefreshing}
-            onRefresh={refreshList}
-            error={error}
-          />
-        </div>
-      </div>
-
-      <AdminResponsiveList<ScriptItem>
-        table={
-          <Table
-            columns={columns}
-            dataSource={data}
-            rowKey="id"
-            loading={isLoading || isRefreshing}
-            locale={tableLocale}
-            onChange={handleTableChange}
-            pagination={{
-              current: page,
-              total,
-              pageSize: PAGE_SIZE,
-            }}
-          />
-        }
-        rows={data}
-        rowKey="id"
-        card={toCard}
-        isLoading={isLoading}
-        isRefreshing={isRefreshing}
-        error={error}
-        onRetry={refreshList}
-        pagination={{
-          current: page,
-          total,
-          pageSize: PAGE_SIZE,
-          onChange: setPage,
+      <AdminListPage
+        title={t('title')}
+        total={total}
+        refresh={{
+          rows: data,
+          isRefreshing,
+          onRefresh: refreshList,
+          error,
         }}
-        mobileToolbar={
-          <Select<string>
-            aria-label={tCard('sort')}
-            value={sortValue}
-            onChange={handleSortSelect}
-            className="!w-full"
-            options={[
-              { value: SORT_DEFAULT, label: tCard('sort_default') },
-              {
-                value: 'trending_score:desc',
-                label: tCard('sort_desc', { field: sortFieldLabel }),
-              },
-              {
-                value: 'trending_score:asc',
-                label: tCard('sort_asc', { field: sortFieldLabel }),
-              },
-            ]}
-          />
+        filters={
+          <>
+            <Select<ScriptStatusFilter>
+              placeholder={t('filter_status')}
+              aria-label={t('filter_status')}
+              allowClear
+              className="!w-full md:!w-[120px]"
+              value={statusFilter}
+              onChange={(val) => {
+                setStatusFilter(val);
+                setPage(1);
+              }}
+              options={[
+                { value: STATUS_ACTIVE, label: t('status_active') },
+                { value: STATUS_DELETED, label: t('status_deleted') },
+              ]}
+            />
+            <Select
+              value={searchField}
+              onChange={setSearchField}
+              className="!w-full md:!w-[120px]"
+              options={[
+                { value: 'name', label: t('search_field_name') },
+                { value: 'description', label: t('search_field_description') },
+                { value: 'content', label: t('search_field_content') },
+              ]}
+            />
+            <Input
+              placeholder={t('search_placeholder')}
+              value={keyword}
+              onChange={(e) => setKeyword(e.target.value)}
+              onPressEnter={handleSearch}
+              className="md:!w-[250px]"
+            />
+            <Button
+              type="primary"
+              icon={<SearchOutlined />}
+              onClick={handleSearch}
+            >
+              {t('search_button')}
+            </Button>
+          </>
         }
-      />
+      >
+        <AdminResponsiveList<ScriptItem>
+          table={
+            <AdminTable
+              columns={columns}
+              dataSource={data}
+              rowKey="id"
+              loading={isLoading || isRefreshing}
+              locale={tableLocale}
+              onChange={handleTableChange}
+              pagination={{
+                current: page,
+                total,
+                pageSize: PAGE_SIZE,
+              }}
+            />
+          }
+          rows={data}
+          rowKey="id"
+          card={toCard}
+          isLoading={isLoading}
+          isRefreshing={isRefreshing}
+          error={error}
+          onRetry={refreshList}
+          pagination={{
+            current: page,
+            total,
+            pageSize: PAGE_SIZE,
+            onChange: setPage,
+          }}
+          mobileToolbar={
+            <Select<string>
+              aria-label={tCard('sort')}
+              value={sortValue}
+              onChange={handleSortSelect}
+              className="!w-full"
+              options={[
+                { value: SORT_DEFAULT, label: tCard('sort_default') },
+                {
+                  value: 'trending_score:desc',
+                  label: tCard('sort_desc', { field: sortFieldLabel }),
+                },
+                {
+                  value: 'trending_score:asc',
+                  label: tCard('sort_asc', { field: sortFieldLabel }),
+                },
+              ]}
+            />
+          }
+        />
+      </AdminListPage>
 
       <Modal
         title={t('visibility_title')}

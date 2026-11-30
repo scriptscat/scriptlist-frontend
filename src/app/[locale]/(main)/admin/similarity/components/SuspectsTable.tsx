@@ -9,6 +9,8 @@ import type { SuspectScriptItem } from '@/lib/api/services/similarity';
 import { useSimilaritySuspects } from '@/lib/api/hooks/similarity';
 import { useTableStateLocale } from '../../components/tableState';
 import { AdminResponsiveList } from '../../components/AdminResponsiveList';
+import { AdminFilterBar } from '../../components/AdminListPage';
+import { AdminTable } from '../../components/AdminTable';
 import { AdminRefreshControl } from '../../components/AdminRefreshControl';
 import type { AdminCardSpec } from '../../components/AdminResponsiveList';
 
@@ -98,17 +100,17 @@ export default function SuspectsTable() {
 
   return (
     <>
-      <div className="mb-3 flex justify-end">
+      <AdminFilterBar align="end">
         <AdminRefreshControl
           rows={data}
           isRefreshing={isRefreshing}
           onRefresh={refresh}
           error={error}
         />
-      </div>
+      </AdminFilterBar>
       <AdminResponsiveList<SuspectScriptItem>
         table={
-          <Table
+          <AdminTable
             rowKey={(record) => record.script.id}
             columns={columns}
             dataSource={data}

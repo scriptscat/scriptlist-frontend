@@ -796,7 +796,8 @@
       "updated_at": "Cập nhật lúc {time}",
       "added_items": "Mới {count} mục",
       "refresh_failed": "Làm mới thất bại, nhấn để thử lại",
-      "reload_config": "Đọc lại cấu hình"
+      "reload_config": "Đọc lại cấu hình",
+      "total": "Tổng {count}"
     }
   },
   "auth": {

@@ -30,6 +30,15 @@ vi.mock('@/lib/utils/semdate', () => ({
 const mockedHook = vi.mocked(useAuditLogList);
 
 beforeAll(() => {
+  // AdminTable 默认开启横向滚动，antd 的 Table 因此会订阅尺寸；jsdom 没有 ResizeObserver。
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
   window.matchMedia = ((query: string) => ({
     matches: false,
     media: query,

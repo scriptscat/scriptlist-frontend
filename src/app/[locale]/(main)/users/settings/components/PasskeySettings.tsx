@@ -9,7 +9,6 @@ import {
   message,
   Modal,
   Popconfirm,
-  Table,
   Typography,
 } from 'antd';
 import { KeyOutlined, PlusOutlined } from '@ant-design/icons';
@@ -22,6 +21,7 @@ import {
 } from '@/lib/api/services/webauthn';
 import { APIError } from '@/types/api';
 import { AdminRefreshControl } from '../../../admin/components/AdminRefreshControl';
+import { AdminTable } from '../../../admin/components/AdminTable';
 
 const { Paragraph } = Typography;
 
@@ -189,23 +189,25 @@ export default function PasskeySettings({ embedded }: PasskeySettingsProps) {
             <KeyOutlined />
           </div>
           <div className="flex-1">
-            <div className="flex items-center justify-between gap-3">
-              <h3 className="m-0 mb-1 text-base font-semibold">{t('title')}</h3>
-              <Button
-                type="primary"
-                size="small"
-                icon={<PlusOutlined />}
-                loading={registering}
-                onClick={handleAdd}
-              >
-                {t('add')}
-              </Button>
-              <AdminRefreshControl
-                rows={credentials}
-                isRefreshing={refreshing}
-                onRefresh={() => void handleRefresh()}
-                compact
-              />
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="m-0 text-base font-semibold">{t('title')}</h3>
+              <div className="flex flex-none flex-wrap items-center gap-2">
+                <AdminRefreshControl
+                  rows={credentials}
+                  isRefreshing={refreshing}
+                  onRefresh={() => void handleRefresh()}
+                  compact
+                />
+                <Button
+                  type="primary"
+                  size="small"
+                  icon={<PlusOutlined />}
+                  loading={registering}
+                  onClick={handleAdd}
+                >
+                  {t('add')}
+                </Button>
+              </div>
             </div>
             <Paragraph className="!mb-0" type="secondary">
               {t('description')}
@@ -233,7 +235,7 @@ export default function PasskeySettings({ embedded }: PasskeySettingsProps) {
       )}
 
       <Card bordered>
-        <Table
+        <AdminTable
           columns={columns}
           dataSource={credentials}
           rowKey="id"

@@ -43,7 +43,8 @@ import { APIError } from '@/types/api';
 import { useTableStateLocale } from '../../components/tableState';
 import { AdminResponsiveList } from '../../components/AdminResponsiveList';
 import type { AdminCardSpec } from '../../components/AdminResponsiveList';
-import { AdminRefreshControl } from '../../components/AdminRefreshControl';
+import { AdminListPage } from '../../components/AdminListPage';
+import { AdminTable } from '../../components/AdminTable';
 import { AD_SLOT_KEYS, getAdSlotMeta } from '@/components/AdSlot/slots';
 import {
   crossSlotAggregateCount,
@@ -55,7 +56,7 @@ import { countUnservableAdsense, getAdFieldRequirements } from '../adTypeRules';
 import { ctrUnavailable, formatAdStats } from '../adStats';
 import { resolveAdTimeState } from '../adTimeState';
 
-const LANGS = ['en', 'zh-CN', 'zh-TW', 'ru', 'ja', 'de', 'vi', 'es'];
+const LANGS = ['en', 'zh-CN', 'zh-TW', 'ru', 'ja', 'de', 'vi'];
 
 /** system_config key holding the AdSense publisher id (design doc §3 / §6.3). */
 const PUBLISHER_ID_KEY = 'advertise.adsense_publisher_id';
@@ -645,135 +646,137 @@ export default function AdvertiseClient() {
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-semibold">{t('title')}</h2>
-        <div className="flex items-center gap-2">
+      <AdminListPage
+        title={t('title')}
+        total={total}
+        refresh={{
+          rows: data,
+          isRefreshing,
+          onRefresh: fetchData,
+          error,
+        }}
+        actions={
           <Button type="primary" icon={<PlusOutlined />} onClick={handleCreate}>
             {t('action_create')}
           </Button>
-          <AdminRefreshControl
-            rows={data}
-            isRefreshing={isRefreshing}
-            onRefresh={fetchData}
-            error={error}
-          />
-        </div>
-      </div>
+        }
+      >
+        <Alert
+          className="!mb-4"
+          type={unservableAdsenseCount > 0 ? 'warning' : 'info'}
+          showIcon
+          message={
+            unservableAdsenseCount > 0
+              ? t('publisher_id_warning', { count: unservableAdsenseCount })
+              : t('publisher_id_hint')
+          }
+          description={
+            <div className="mt-1 flex flex-wrap items-center gap-2">
+              <Input
+                className="!max-w-xs font-mono"
+                value={publisherIdInput}
+                onChange={(e) => setPublisherIdInput(e.target.value)}
+                placeholder={t('publisher_id_placeholder')}
+                disabled={publisherIdLoading}
+              />
+              <Button
+                size="small"
+                type="primary"
+                loading={publisherIdSaving}
+                disabled={publisherIdLoading}
+                onClick={handleSavePublisherId}
+              >
+                {t('publisher_id_save')}
+              </Button>
+            </div>
+          }
+        />
 
-      <Alert
-        className="!mb-4"
-        type={unservableAdsenseCount > 0 ? 'warning' : 'info'}
-        showIcon
-        message={
-          unservableAdsenseCount > 0
-            ? t('publisher_id_warning', { count: unservableAdsenseCount })
-            : t('publisher_id_hint')
-        }
-        description={
-          <div className="mt-1 flex flex-wrap items-center gap-2">
-            <Input
-              className="!max-w-xs font-mono"
-              value={publisherIdInput}
-              onChange={(e) => setPublisherIdInput(e.target.value)}
-              placeholder={t('publisher_id_placeholder')}
-              disabled={publisherIdLoading}
-            />
-            <Button
-              size="small"
-              type="primary"
-              loading={publisherIdSaving}
-              disabled={publisherIdLoading}
-              onClick={handleSavePublisherId}
-            >
-              {t('publisher_id_save')}
-            </Button>
-          </div>
-        }
-      />
-
-      <AdminResponsiveList<AdminAdvertise>
-        table={
-          <Table
-            columns={columns}
-            dataSource={data}
-            rowKey="id"
-            loading={isLoading || isRefreshing}
-            locale={tableLocale}
-            onChange={handleTableChange}
-            scroll={{ x: 1200 }}
-            pagination={{
-              current: page,
-              total,
-              pageSize: 20,
-              showSizeChanger: false,
-            }}
-          />
-        }
-        rows={data}
-        rowKey="id"
-        card={toCard}
-        isLoading={isLoading}
-        isRefreshing={isRefreshing}
-        error={error}
-        onRetry={fetchData}
-        pagination={{
-          current: page,
-          total,
-          pageSize: 20,
-          onChange: setPage,
-        }}
-        mobileToolbar={
-          <div className="grid grid-cols-1 gap-2">
-            <Select<string>
-              allowClear
-              aria-label={t('col_slot')}
-              placeholder={t('col_slot')}
-              className="!w-full"
-              value={slotFilter}
-              onChange={(v) => {
-                setSlotFilter(v ?? undefined);
-                setPage(1);
+        <AdminResponsiveList<AdminAdvertise>
+          table={
+            <AdminTable
+              columns={columns}
+              dataSource={data}
+              rowKey="id"
+              loading={isLoading || isRefreshing}
+              locale={tableLocale}
+              onChange={handleTableChange}
+              pagination={{
+                current: page,
+                total,
+                pageSize: 20,
+                showSizeChanger: false,
               }}
-              options={AD_SLOT_KEYS.map((k) => ({
-                value: k,
-                label: slotName(k),
-              }))}
             />
-            <Select<AdType>
-              allowClear
-              aria-label={t('col_type')}
-              placeholder={t('col_type')}
-              className="!w-full"
-              value={typeFilter}
-              onChange={(v) => {
-                setTypeFilter(v ?? undefined);
-                setPage(1);
-              }}
-              options={[
-                { value: 'image', label: t('type_image') },
-                { value: 'adsense', label: t('type_adsense') },
-              ]}
-            />
-            <Select<string>
-              allowClear
-              aria-label={t('col_enabled')}
-              placeholder={t('col_enabled')}
-              className="!w-full"
-              value={
-                enabledFilter === undefined ? undefined : String(enabledFilter)
-              }
-              onChange={(v) => {
-                setEnabledFilter(v === undefined ? undefined : v === 'true');
-                setPage(1);
-              }}
-              options={[
-                { value: 'true', label: t('enabled') },
-                { value: 'false', label: t('disabled') },
-              ]}
-            />
-          </div>
-        }
-      />
+          }
+          rows={data}
+          rowKey="id"
+          card={toCard}
+          isLoading={isLoading}
+          isRefreshing={isRefreshing}
+          error={error}
+          onRetry={fetchData}
+          pagination={{
+            current: page,
+            total,
+            pageSize: 20,
+            onChange: setPage,
+          }}
+          mobileToolbar={
+            <div className="grid grid-cols-1 gap-2">
+              <Select<string>
+                allowClear
+                aria-label={t('col_slot')}
+                placeholder={t('col_slot')}
+                className="!w-full"
+                value={slotFilter}
+                onChange={(v) => {
+                  setSlotFilter(v ?? undefined);
+                  setPage(1);
+                }}
+                options={AD_SLOT_KEYS.map((k) => ({
+                  value: k,
+                  label: slotName(k),
+                }))}
+              />
+              <Select<AdType>
+                allowClear
+                aria-label={t('col_type')}
+                placeholder={t('col_type')}
+                className="!w-full"
+                value={typeFilter}
+                onChange={(v) => {
+                  setTypeFilter(v ?? undefined);
+                  setPage(1);
+                }}
+                options={[
+                  { value: 'image', label: t('type_image') },
+                  { value: 'adsense', label: t('type_adsense') },
+                ]}
+              />
+              <Select<string>
+                allowClear
+                aria-label={t('col_enabled')}
+                placeholder={t('col_enabled')}
+                className="!w-full"
+                value={
+                  enabledFilter === undefined
+                    ? undefined
+                    : String(enabledFilter)
+                }
+                onChange={(v) => {
+                  setEnabledFilter(v === undefined ? undefined : v === 'true');
+                  setPage(1);
+                }}
+                options={[
+                  { value: 'true', label: t('enabled') },
+                  { value: 'false', label: t('disabled') },
+                ]}
+              />
+            </div>
+          }
+        />
+      </AdminListPage>
 
       <Modal
         title={editing ? t('edit_title') : t('create_title')}

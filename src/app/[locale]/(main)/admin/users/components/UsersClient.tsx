@@ -9,7 +9,6 @@ import {
   Popconfirm,
   Select,
   Space,
-  Table,
   Tag,
   Tooltip,
 } from 'antd';
@@ -28,7 +27,8 @@ import type {
   AdminCardSpec,
 } from '../../components/AdminResponsiveList';
 import BanUserModal from '@/components/UserProfile/BanUserModal';
-import { AdminRefreshControl } from '../../components/AdminRefreshControl';
+import { AdminListPage } from '../../components/AdminListPage';
+import { AdminTable } from '../../components/AdminTable';
 import { useBanTime } from '@/lib/utils/banTime';
 import UserAPIKeysModal from './UserAPIKeysModal';
 
@@ -302,62 +302,65 @@ export default function UsersClient() {
 
   return (
     <div>
-      <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <h2 className="text-lg font-semibold">{t('title')}</h2>
-        <div className="flex items-center gap-2">
-          <Input
-            placeholder={t('search_placeholder')}
-            value={keyword}
-            onChange={(e) => setKeyword(e.target.value)}
-            onPressEnter={handleSearch}
-            className="min-w-0 flex-1 md:!w-[250px] md:flex-none"
-          />
-          <Button
-            type="primary"
-            icon={<SearchOutlined />}
-            onClick={handleSearch}
-          >
-            {t('search_button')}
-          </Button>
-          <AdminRefreshControl
-            rows={data}
-            isRefreshing={isRefreshing}
-            onRefresh={fetchData}
-            error={error}
-          />
-        </div>
-      </div>
-
-      <AdminResponsiveList<UserItem>
-        table={
-          <Table
-            columns={columns}
-            dataSource={data}
-            rowKey="id"
-            loading={isLoading || isRefreshing}
-            locale={tableLocale}
-            pagination={{
-              current: page,
-              total,
-              pageSize: 20,
-              onChange: setPage,
-            }}
-          />
-        }
-        rows={data}
-        rowKey="id"
-        card={toCard}
-        isLoading={isLoading}
-        isRefreshing={isRefreshing}
-        error={error}
-        onRetry={fetchData}
-        pagination={{
-          current: page,
-          total,
-          pageSize: 20,
-          onChange: setPage,
+      <AdminListPage
+        title={t('title')}
+        total={total}
+        refresh={{
+          rows: data,
+          isRefreshing,
+          onRefresh: fetchData,
+          error,
         }}
-      />
+        filters={
+          <>
+            <Input
+              placeholder={t('search_placeholder')}
+              value={keyword}
+              onChange={(e) => setKeyword(e.target.value)}
+              onPressEnter={handleSearch}
+              className="min-w-0 flex-1 md:!w-[250px] md:flex-none"
+            />
+            <Button
+              type="primary"
+              icon={<SearchOutlined />}
+              onClick={handleSearch}
+            >
+              {t('search_button')}
+            </Button>
+          </>
+        }
+      >
+        <AdminResponsiveList<UserItem>
+          table={
+            <AdminTable
+              columns={columns}
+              dataSource={data}
+              rowKey="id"
+              loading={isLoading || isRefreshing}
+              locale={tableLocale}
+              pagination={{
+                current: page,
+                total,
+                pageSize: 20,
+                onChange: setPage,
+              }}
+            />
+          }
+          rows={data}
+          rowKey="id"
+          card={toCard}
+          isLoading={isLoading}
+          isRefreshing={isRefreshing}
+          error={error}
+          onRetry={fetchData}
+          pagination={{
+            current: page,
+            total,
+            pageSize: 20,
+            onChange: setPage,
+          }}
+        />
+      </AdminListPage>
 
       {banningUser && (
         <BanUserModal

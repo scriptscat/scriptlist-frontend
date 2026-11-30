@@ -796,7 +796,8 @@
       "updated_at": "Updated {time}",
       "added_items": "{count} new",
       "refresh_failed": "Refresh failed, click to retry",
-      "reload_config": "Reload configuration"
+      "reload_config": "Reload configuration",
+      "total": "{count} total"
     }
   },
   "auth": {

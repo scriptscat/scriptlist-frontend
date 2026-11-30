@@ -10,7 +10,6 @@ import {
   Popconfirm,
   Select,
   Space,
-  Table,
   Tag,
   Typography,
 } from 'antd';
@@ -27,7 +26,8 @@ import { useTableStateLocale } from '../../components/tableState';
 import type { ColumnsType } from 'antd/es/table';
 import { AdminResponsiveList } from '../../components/AdminResponsiveList';
 import type { AdminCardSpec } from '../../components/AdminResponsiveList';
-import { AdminRefreshControl } from '../../components/AdminRefreshControl';
+import { AdminListPage } from '../../components/AdminListPage';
+import { AdminTable } from '../../components/AdminTable';
 
 const { Paragraph } = Typography;
 
@@ -274,9 +274,16 @@ export default function OAuthAppsClient() {
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-semibold">{t('title')}</h2>
-        <div className="flex items-center gap-2">
+      <AdminListPage
+        title={t('title')}
+        total={total}
+        refresh={{
+          rows: data,
+          isRefreshing,
+          onRefresh: refresh,
+          error,
+        }}
+        actions={
           <Button
             type="primary"
             icon={<PlusOutlined />}
@@ -284,45 +291,39 @@ export default function OAuthAppsClient() {
           >
             {t('create_button')}
           </Button>
-          <AdminRefreshControl
-            rows={data}
-            isRefreshing={isRefreshing}
-            onRefresh={refresh}
-            error={error}
-          />
-        </div>
-      </div>
-
-      <AdminResponsiveList<OAuthAppItem>
-        table={
-          <Table
-            columns={columns}
-            dataSource={data}
-            rowKey="id"
-            loading={isLoading || isRefreshing}
-            locale={tableLocale}
-            pagination={{
-              current: page,
-              total,
-              pageSize: 20,
-              onChange: setPage,
-            }}
-          />
         }
-        rows={data}
-        rowKey="id"
-        card={toCard}
-        isLoading={isLoading}
-        isRefreshing={isRefreshing}
-        error={error}
-        onRetry={refresh}
-        pagination={{
-          current: page,
-          total,
-          pageSize: 20,
-          onChange: setPage,
-        }}
-      />
+      >
+        <AdminResponsiveList<OAuthAppItem>
+          table={
+            <AdminTable
+              columns={columns}
+              dataSource={data}
+              rowKey="id"
+              loading={isLoading || isRefreshing}
+              locale={tableLocale}
+              pagination={{
+                current: page,
+                total,
+                pageSize: 20,
+                onChange: setPage,
+              }}
+            />
+          }
+          rows={data}
+          rowKey="id"
+          card={toCard}
+          isLoading={isLoading}
+          isRefreshing={isRefreshing}
+          error={error}
+          onRetry={refresh}
+          pagination={{
+            current: page,
+            total,
+            pageSize: 20,
+            onChange: setPage,
+          }}
+        />
+      </AdminListPage>
 
       {/* Create Modal */}
       <Modal

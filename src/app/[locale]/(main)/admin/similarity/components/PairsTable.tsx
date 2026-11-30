@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Button, Select, Space, Switch, Table, Tag } from 'antd';
+import { Button, Select, Space, Switch, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/routing';
@@ -12,6 +12,8 @@ import type {
 import { useSimilarityPairs } from '@/lib/api/hooks/similarity';
 import { useTableStateLocale } from '../../components/tableState';
 import { AdminResponsiveList } from '../../components/AdminResponsiveList';
+import { AdminFilterBar } from '../../components/AdminListPage';
+import { AdminTable } from '../../components/AdminTable';
 import { AdminRefreshControl } from '../../components/AdminRefreshControl';
 import type { AdminCardSpec } from '../../components/AdminResponsiveList';
 
@@ -164,27 +166,29 @@ export default function PairsTable() {
 
   return (
     <Space direction="vertical" size="middle" className="w-full">
-      <Space>
-        <span>{t('filter_exclude_deleted')}</span>
-        <Switch
-          checked={excludeDeleted}
-          onChange={(v) => {
-            setPage(1);
-            setExcludeDeleted(v);
-          }}
-        />
-      </Space>
-      <div className="flex justify-end">
-        <AdminRefreshControl
-          rows={data}
-          isRefreshing={isRefreshing}
-          onRefresh={refresh}
-          error={error}
-        />
-      </div>
+      <AdminFilterBar>
+        <Space>
+          <span>{t('filter_exclude_deleted')}</span>
+          <Switch
+            checked={excludeDeleted}
+            onChange={(v) => {
+              setPage(1);
+              setExcludeDeleted(v);
+            }}
+          />
+        </Space>
+        <div className="ml-auto">
+          <AdminRefreshControl
+            rows={data}
+            isRefreshing={isRefreshing}
+            onRefresh={refresh}
+            error={error}
+          />
+        </div>
+      </AdminFilterBar>
       <AdminResponsiveList<SimilarPairItem>
         table={
-          <Table
+          <AdminTable
             rowKey="id"
             columns={columns}
             dataSource={data}

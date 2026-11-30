@@ -796,7 +796,8 @@
       "updated_at": "Обновлено в {time}",
       "added_items": "Новых: {count}",
       "refresh_failed": "Не удалось обновить, нажмите для повтора",
-      "reload_config": "Перечитать конфигурацию"
+      "reload_config": "Перечитать конфигурацию",
+      "total": "Всего {count}"
     }
   },
   "auth": {

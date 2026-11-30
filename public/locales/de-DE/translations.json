@@ -796,7 +796,8 @@
       "updated_at": "Aktualisiert {time}",
       "added_items": "{count} neu",
       "refresh_failed": "Aktualisierung fehlgeschlagen, zum Wiederholen klicken",
-      "reload_config": "Konfiguration neu laden"
+      "reload_config": "Konfiguration neu laden",
+      "total": "{count} gesamt"
     }
   },
   "auth": {

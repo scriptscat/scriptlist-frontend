@@ -1,15 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import {
-  Button,
-  Input,
-  InputNumber,
-  message,
-  Popconfirm,
-  Table,
-  Tag,
-} from 'antd';
+import { Button, Input, InputNumber, message, Popconfirm, Tag } from 'antd';
 import { SearchOutlined } from '@ant-design/icons';
 import { useTranslations } from 'next-intl';
 import type { ScoreItem } from '@/lib/api/services/admin';
@@ -21,7 +13,8 @@ import { Link } from '@/i18n/routing';
 import { useTableStateLocale } from '../../components/tableState';
 import { AdminResponsiveList } from '../../components/AdminResponsiveList';
 import type { AdminCardSpec } from '../../components/AdminResponsiveList';
-import { AdminRefreshControl } from '../../components/AdminRefreshControl';
+import { AdminListPage } from '../../components/AdminListPage';
+import { AdminTable } from '../../components/AdminTable';
 
 export default function ScoresClient() {
   const t = useTranslations('admin.scores');
@@ -163,69 +156,72 @@ export default function ScoresClient() {
 
   return (
     <div>
-      <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <h2 className="text-lg font-semibold">{t('title')}</h2>
-        {/* 窄屏：脚本 ID 独占一行，搜索框与按钮一行且占满 */}
-        <div className="flex flex-wrap items-center gap-2 md:flex-nowrap">
-          <InputNumber
-            placeholder={t('filter_script_id')}
-            value={scriptId}
-            onChange={(val) => setScriptId(val || undefined)}
-            className="!w-full md:!w-[150px]"
-          />
-          <Input
-            placeholder={t('search_placeholder')}
-            value={keyword}
-            onChange={(e) => setKeyword(e.target.value)}
-            onPressEnter={handleSearch}
-            className="min-w-0 flex-1 md:!w-[200px] md:flex-none"
-          />
-          <Button
-            type="primary"
-            icon={<SearchOutlined />}
-            onClick={handleSearch}
-          >
-            {t('search_button')}
-          </Button>
-          <AdminRefreshControl
-            rows={data}
-            isRefreshing={isRefreshing}
-            onRefresh={fetchData}
-            error={error}
-          />
-        </div>
-      </div>
-
-      <AdminResponsiveList<ScoreItem>
-        table={
-          <Table
-            columns={columns}
-            dataSource={data}
-            rowKey="id"
-            loading={isLoading || isRefreshing}
-            locale={tableLocale}
-            pagination={{
-              current: page,
-              total,
-              pageSize: 20,
-              onChange: setPage,
-            }}
-          />
-        }
-        rows={data}
-        rowKey="id"
-        card={toCard}
-        isLoading={isLoading}
-        isRefreshing={isRefreshing}
-        error={error}
-        onRetry={fetchData}
-        pagination={{
-          current: page,
-          total,
-          pageSize: 20,
-          onChange: setPage,
+      <AdminListPage
+        title={t('title')}
+        total={total}
+        refresh={{
+          rows: data,
+          isRefreshing,
+          onRefresh: fetchData,
+          error,
         }}
-      />
+        filters={
+          <>
+            {/* 窄屏：脚本 ID 独占一行，搜索框与按钮一行且占满 */}
+            <InputNumber
+              placeholder={t('filter_script_id')}
+              value={scriptId}
+              onChange={(val) => setScriptId(val || undefined)}
+              className="!w-full md:!w-[150px]"
+            />
+            <Input
+              placeholder={t('search_placeholder')}
+              value={keyword}
+              onChange={(e) => setKeyword(e.target.value)}
+              onPressEnter={handleSearch}
+              className="min-w-0 flex-1 md:!w-[200px] md:flex-none"
+            />
+            <Button
+              type="primary"
+              icon={<SearchOutlined />}
+              onClick={handleSearch}
+            >
+              {t('search_button')}
+            </Button>
+          </>
+        }
+      >
+        <AdminResponsiveList<ScoreItem>
+          table={
+            <AdminTable
+              columns={columns}
+              dataSource={data}
+              rowKey="id"
+              loading={isLoading || isRefreshing}
+              locale={tableLocale}
+              pagination={{
+                current: page,
+                total,
+                pageSize: 20,
+                onChange: setPage,
+              }}
+            />
+          }
+          rows={data}
+          rowKey="id"
+          card={toCard}
+          isLoading={isLoading}
+          isRefreshing={isRefreshing}
+          error={error}
+          onRetry={fetchData}
+          pagination={{
+            current: page,
+            total,
+            pageSize: 20,
+            onChange: setPage,
+          }}
+        />
+      </AdminListPage>
     </div>
   );
 }

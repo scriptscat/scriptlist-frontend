@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Button, Select, Table, Tag, Typography } from 'antd';
+import { Button, Select, Tag, Typography } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/routing';
@@ -13,6 +13,8 @@ import type {
 import { useTableStateLocale } from '../../components/tableState';
 import { AdminResponsiveList } from '../../components/AdminResponsiveList';
 import { AdminRefreshControl } from '../../components/AdminRefreshControl';
+import { AdminFilterBar } from '../../components/AdminListPage';
+import { AdminTable } from '../../components/AdminTable';
 import type { AdminCardSpec } from '../../components/AdminResponsiveList';
 import ContentReportActions from './ContentReportActions';
 import ContentReportDrawer from './ContentReportDrawer';
@@ -187,7 +189,7 @@ export default function ContentReportsPanel() {
 
   return (
     <div>
-      <div className="mb-4 grid grid-cols-2 gap-2 md:flex md:flex-wrap md:items-center">
+      <AdminFilterBar>
         <Select
           aria-label={t('filter_status')}
           value={status}
@@ -224,11 +226,11 @@ export default function ContentReportsPanel() {
           onRefresh={refresh}
           error={error}
         />
-      </div>
+      </AdminFilterBar>
 
       <AdminResponsiveList<AdminContentReportItem>
         table={
-          <Table
+          <AdminTable
             columns={columns}
             dataSource={data}
             rowKey="id"

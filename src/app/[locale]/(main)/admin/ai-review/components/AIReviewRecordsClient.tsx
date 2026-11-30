@@ -14,7 +14,6 @@ import {
   Select,
   Space,
   Spin,
-  Table,
   Tag,
   Typography,
 } from 'antd';
@@ -31,6 +30,8 @@ import { APIError } from '@/types/api';
 import { AdminResponsiveList } from '../../components/AdminResponsiveList';
 import type { AdminCardSpec } from '../../components/AdminResponsiveList';
 import { AdminRefreshControl } from '../../components/AdminRefreshControl';
+import { AdminFilterBar } from '../../components/AdminListPage';
+import { AdminTable } from '../../components/AdminTable';
 
 const statusColors: Record<number, string> = {
   0: 'blue',
@@ -256,45 +257,47 @@ export default function AIReviewRecordsClient() {
         />
       }
     >
-      <Form
-        form={form}
-        layout="inline"
-        onValuesChange={(_, all) => {
-          setFilters({
-            status: all.status ?? undefined,
-            script_id: all.script_id ?? undefined,
-          });
-          setPage(1);
-        }}
-        // 窄屏：筛选项两列排布，每项的「标签：控件」不折行
-        className="!mb-4 max-md:!grid max-md:grid-cols-2 max-md:gap-2 max-md:[&_.ant-form-item-control]:!min-w-0 max-md:[&_.ant-form-item-row]:!flex-nowrap"
-      >
-        <Form.Item
-          name="status"
-          label={t('filter_status')}
-          className="max-md:!me-0 max-md:!mb-0"
+      <AdminFilterBar>
+        <Form
+          form={form}
+          layout="inline"
+          onValuesChange={(_, all) => {
+            setFilters({
+              status: all.status ?? undefined,
+              script_id: all.script_id ?? undefined,
+            });
+            setPage(1);
+          }}
+          // 窄屏：筛选项两列排布，每项的「标签：控件」不折行
+          className="w-full max-md:!grid max-md:grid-cols-2 max-md:gap-2 max-md:[&_.ant-form-item-control]:!min-w-0 max-md:[&_.ant-form-item-row]:!flex-nowrap"
         >
-          <Select
-            allowClear
-            placeholder={t('filter_status')}
-            options={STATUS_OPTIONS.map((v) => ({
-              value: v,
-              label: t(`status_${v}` as const),
-            }))}
-            className="!w-full md:!w-[160px]"
-          />
-        </Form.Item>
-        <Form.Item
-          name="script_id"
-          label="script_id"
-          className="max-md:!me-0 max-md:!mb-0"
-        >
-          <InputNumber className="!w-full md:!w-[140px]" min={1} />
-        </Form.Item>
-      </Form>
+          <Form.Item
+            name="status"
+            label={t('filter_status')}
+            className="max-md:!me-0 max-md:!mb-0"
+          >
+            <Select
+              allowClear
+              placeholder={t('filter_status')}
+              options={STATUS_OPTIONS.map((v) => ({
+                value: v,
+                label: t(`status_${v}` as const),
+              }))}
+              className="!w-full md:!w-[160px]"
+            />
+          </Form.Item>
+          <Form.Item
+            name="script_id"
+            label="script_id"
+            className="max-md:!me-0 max-md:!mb-0"
+          >
+            <InputNumber className="!w-full md:!w-[140px]" min={1} />
+          </Form.Item>
+        </Form>
+      </AdminFilterBar>
       <AdminResponsiveList<AIReviewItem>
         table={
-          <Table<AIReviewItem>
+          <AdminTable<AIReviewItem>
             rowKey="id"
             loading={isLoading}
             columns={columns}
@@ -303,7 +306,6 @@ export default function AIReviewRecordsClient() {
               total: data?.total ?? 0,
               current: page,
               pageSize,
-              showSizeChanger: true,
             }}
             onChange={handleTableChange}
           />

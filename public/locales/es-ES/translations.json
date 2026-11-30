@@ -790,6 +790,14 @@
       "sort_asc": "{field}: ascendente",
       "sort_desc": "{field}: descendente",
       "show_full_time": "Toca para ver la fecha y la hora completas"
+    },
+    "common": {
+      "refresh_list": "Actualizar lista",
+      "updated_at": "Actualizado {time}",
+      "added_items": "{count} nuevos",
+      "refresh_failed": "Error al actualizar, haga clic para reintentar",
+      "reload_config": "Recargar configuración",
+      "total": "{count} en total"
     }
   },
   "auth": {

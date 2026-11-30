@@ -796,7 +796,8 @@
       "updated_at": "{time} に更新",
       "added_items": "新着 {count} 件",
       "refresh_failed": "更新に失敗しました。クリックで再試行",
-      "reload_config": "設定を読み直す"
+      "reload_config": "設定を読み直す",
+      "total": "全 {count} 件"
     }
   },
   "auth": {
