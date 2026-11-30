@@ -205,7 +205,12 @@
         "rail": "縦長",
         "banner": "バナー",
         "card": "カード"
-      }
+      },
+      "slot_surface": {
+        "site": "メインサイト",
+        "docs": "ドキュメントサイト"
+      },
+      "stats_no_impression_note": "この広告にはインプレッションのデータがありません（ドキュメントサイトはクリックのみ計測）。CTR は表示できません"
     },
     "ai_review": {
       "menu_title": "AI Review",

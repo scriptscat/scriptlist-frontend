@@ -231,7 +231,12 @@
         "rail": "Rail",
         "banner": "Banner",
         "card": "Card"
-      }
+      },
+      "slot_surface": {
+        "site": "Main site",
+        "docs": "Docs site"
+      },
+      "stats_no_impression_note": "No impression data for this ad (the docs site counts clicks only), so CTR does not apply"
     },
     "ai_review": {
       "menu_title": "AI Review",

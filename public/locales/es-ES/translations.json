@@ -231,7 +231,12 @@
         "rail": "Columna",
         "banner": "Báner",
         "card": "Tarjeta"
-      }
+      },
+      "slot_surface": {
+        "site": "Sitio principal",
+        "docs": "Sitio de documentación"
+      },
+      "stats_no_impression_note": "Este anuncio no tiene datos de impresiones (el sitio de documentación solo cuenta clics), por lo que el CTR no aplica"
     },
     "ai_review": {
       "menu_title": "Revisión con IA",

@@ -111,12 +111,19 @@ describe('parseSlotKeys', () => {
  * 漏掉一种形态会让那些位在后台彻底无法投放，而且不会有任何报错。
  */
 describe('groupSlotOptions', () => {
-  it('按竖栏 / 横幅 / 卡片的偏好顺序分组', () => {
-    expect(groupSlotOptions().map((g) => g.variant)).toEqual([
-      'rail',
-      'banner',
-      'card',
+  it('先按站点（主站在前）再按竖栏 / 横幅 / 卡片的偏好顺序分组', () => {
+    expect(groupSlotOptions().map((g) => `${g.surface}:${g.variant}`)).toEqual([
+      'site:rail',
+      'site:banner',
+      'site:card',
+      'docs:banner',
     ]);
+  });
+
+  it('文档站分组只包含文档站位', () => {
+    const docs = groupSlotOptions().filter((g) => g.surface === 'docs');
+    expect(docs).toHaveLength(1);
+    expect(docs[0].keys).toEqual(['docs-banner']);
   });
 
   it('覆盖全部广告位，没有任何一个位在后台被漏掉', () => {

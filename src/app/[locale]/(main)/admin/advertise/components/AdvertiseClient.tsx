@@ -51,6 +51,7 @@ import {
   parseSlotKeys,
 } from '../slotSelection';
 import { countUnservableAdsense, getAdFieldRequirements } from '../adTypeRules';
+import { ctrUnavailable, formatAdStats } from '../adStats';
 import { resolveAdTimeState } from '../adTimeState';
 
 const LANGS = ['en', 'zh-CN', 'zh-TW', 'ru', 'ja', 'de', 'vi', 'es'];
@@ -453,7 +454,14 @@ export default function AdvertiseClient() {
       </Tooltip>
     ) : (
       <div>
-        <div>{`${r.impressions} / ${r.clicks} (${r.impressions ? ((r.clicks / r.impressions) * 100).toFixed(1) : '0'}%)`}</div>
+        {/* 文档站广告没有曝光上报（impressions 恒为 0），这时不写 CTR，避免读成 0% 投放失败 */}
+        <Tooltip
+          title={
+            ctrUnavailable(r.impressions) ? t('stats_no_impression_note') : ''
+          }
+        >
+          <div>{formatAdStats(r.impressions, r.clicks)}</div>
+        </Tooltip>
         {/* 统计只按 ad_id 累计（spec 决策 1）：多位条目的数字是跨位合计，点明避免被当成单位数据。 */}
         {crossSlotAggregateCount(r.slot_keys) > 0 && (
           <div className="text-xs text-gray-400">
@@ -791,7 +799,7 @@ export default function AdvertiseClient() {
               // 按形态分组：同组内推荐尺寸一致，管理员一眼能看出素材配不配。
               // 分组从 AD_SLOT_META 推导，任何一个位都不会从下拉里消失。
               options={groupSlotOptions().map((g) => ({
-                label: `${t(`slot_variant.${g.variant}`)} · ${g.size}`,
+                label: `${t(`slot_surface.${g.surface}`)} · ${t(`slot_variant.${g.variant}`)} · ${g.size}`,
                 options: g.keys.map((key) => ({
                   value: key,
                   label: slotName(key),

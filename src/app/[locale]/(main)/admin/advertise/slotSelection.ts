@@ -1,4 +1,4 @@
-import type { AdSlotVariant } from '@/components/AdSlot/slots';
+import type { AdSlotSurface, AdSlotVariant } from '@/components/AdSlot/slots';
 import { AD_SLOT_META, getAdSlotMeta } from '@/components/AdSlot/slots';
 
 /** 一种形态下被选中的广告位，携带该形态的推荐尺寸。 */
@@ -78,36 +78,57 @@ export function parseSlotKeys(raw: string): string[] {
   return out;
 }
 
-/** 后台下拉分组的展示偏好顺序；不在表里的形态一律追加到末尾，绝不丢位。 */
+/** 一种站点 + 形态的分组：同组内推荐尺寸一致。 */
+export interface SlotOptionGroup {
+  surface: AdSlotSurface;
+  variant: AdSlotVariant;
+  size: string;
+  keys: string[];
+}
+
+/** 后台下拉分组的展示偏好顺序；不在表里的一律追加到末尾，绝不丢位。 */
+const SURFACE_DISPLAY_ORDER: readonly AdSlotSurface[] = ['site', 'docs'];
 const VARIANT_DISPLAY_ORDER: readonly AdSlotVariant[] = [
   'rail',
   'banner',
   'card',
 ];
 
+function orderOf<T>(order: readonly T[], value: T): number {
+  const i = order.indexOf(value);
+  return i < 0 ? Number.MAX_SAFE_INTEGER : i;
+}
+
 /**
- * 后台「广告位」多选框的分组选项：按形态分组，同组内推荐尺寸一致。
+ * 后台「广告位」多选框的分组选项：先按站点（主站 / 文档站），再按形态分组，
+ * 同组内推荐尺寸一致。两个站点的渲染方式完全不同（主站有运行时组件，文档站靠
+ * 构建期烘焙），混在一个「横幅」组里容易让人给文档站位配主站素材。
  *
- * 顺序按 VARIANT_DISPLAY_ORDER，但分组本身是从 AD_SLOT_META 推导的——新增形态
- * 时哪怕忘了改顺序表，那些位也照样出现在下拉里（只是排在最后），不会静默变成
- * 后台无法投放的位。
+ * 分组本身从 AD_SLOT_META 推导：新增形态/站点时哪怕忘了改顺序表，那些位也照样
+ * 出现在下拉里（只是排在最后），不会静默变成后台无法投放的位。
  */
-export function groupSlotOptions(): SlotVariantGroup[] {
-  const groups: SlotVariantGroup[] = [];
+export function groupSlotOptions(): SlotOptionGroup[] {
+  const groups: SlotOptionGroup[] = [];
   for (const meta of AD_SLOT_META) {
-    const group = groups.find((g) => g.variant === meta.variant);
+    const group = groups.find(
+      (g) => g.surface === meta.surface && g.variant === meta.variant,
+    );
     if (group) group.keys.push(meta.key);
     else
-      groups.push({ variant: meta.variant, size: meta.size, keys: [meta.key] });
+      groups.push({
+        surface: meta.surface,
+        variant: meta.variant,
+        size: meta.size,
+        keys: [meta.key],
+      });
   }
-  return groups.sort((a, b) => {
-    const ai = VARIANT_DISPLAY_ORDER.indexOf(a.variant);
-    const bi = VARIANT_DISPLAY_ORDER.indexOf(b.variant);
-    return (
-      (ai < 0 ? Number.MAX_SAFE_INTEGER : ai) -
-      (bi < 0 ? Number.MAX_SAFE_INTEGER : bi)
-    );
-  });
+  return groups.sort(
+    (a, b) =>
+      orderOf(SURFACE_DISPLAY_ORDER, a.surface) -
+        orderOf(SURFACE_DISPLAY_ORDER, b.surface) ||
+      orderOf(VARIANT_DISPLAY_ORDER, a.variant) -
+        orderOf(VARIANT_DISPLAY_ORDER, b.variant),
+  );
 }
 
 /**
