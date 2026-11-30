@@ -44,7 +44,9 @@ import { useUser } from '@/contexts/UserContext';
 import type { GetUserDetailResponse } from '@/lib/api/services/user';
 import UserEditModal from './UserEditModal';
 import BanUserModal from './BanUserModal';
+import BanStatusBar from './BanStatusBar';
 import { adminService } from '@/lib/api/services/admin';
+import { isAdmin, isModerator } from '@/lib/utils/adminLevel';
 import { useSemDateTime } from '@/lib/utils/semdate';
 import { useFollowUser } from '@/lib/api/hooks/userClient';
 import { useTranslations } from 'next-intl';
@@ -77,8 +79,9 @@ export default function UserProfileLayout({
   // 直接使用传入的用户详细数据
   const currentUserData = user;
 
-  // 判断当前登录用户是否是管理员
-  const isAdmin = currentUser && currentUser.is_admin >= 1;
+  // 封禁/解封接口要求管理员（RequireAdmin）；受限资料字段（注册 IP/封禁理由）由后端对版主及以上下发
+  const canManageUser = isAdmin(currentUser);
+  const canViewStaffFields = isModerator(currentUser);
 
   // 判断目标用户是否已封禁
   const isBanned = currentUserData.status === 2;
@@ -191,7 +194,7 @@ export default function UserProfileLayout({
       },
     },
     // 管理员操作
-    ...(isAdmin && !isCurrentUser
+    ...(canManageUser && !isCurrentUser
       ? [
           { type: 'divider' as const },
           isBanned
@@ -218,13 +221,19 @@ export default function UserProfileLayout({
         {/* 左侧用户信息卡片 */}
         <Col xs={24} lg={8}>
           <Card className="shadow-lg border-0 h-fit sticky">
+            {isBanned && !isDeactivated && (
+              <BanStatusBar
+                expireAt={currentUserData.ban_expire_at ?? 0}
+                showDetail={canViewStaffFields}
+              />
+            )}
             {/* 用户基本信息 */}
             <div className="text-center mb-6">
               <Avatar
                 size={100}
                 src={isDeactivated ? undefined : currentUserData.avatar}
                 icon={<UserOutlined />}
-                className="shadow-lg border-4 border-white mb-4"
+                className={`shadow-lg border-4 border-white mb-4${isBanned ? ' grayscale opacity-85' : ''}`}
               />
 
               <div className="flex items-center justify-center gap-2 mb-3">
@@ -262,11 +271,6 @@ export default function UserProfileLayout({
                     {currentUserData.is_admin === 1 && (
                       <Tag color="gold" icon={<CrownOutlined />}>
                         {t('administrator')}
-                      </Tag>
-                    )}
-                    {isBanned && (
-                      <Tag color="red" icon={<StopOutlined />}>
-                        {t('user_banned')}
                       </Tag>
                     )}
                   </div>
@@ -433,8 +437,8 @@ export default function UserProfileLayout({
                           following: currentUserData.following,
                         }),
                       },
-                      // 管理员可见信息
-                      ...(isAdmin && currentUserData.register_ip
+                      // 管理员/版主可见信息（与后端 fillViewerScopedFields 口径一致）
+                      ...(canViewStaffFields && currentUserData.register_ip
                         ? [
                             {
                               key: 'register_ip',
@@ -456,6 +460,19 @@ export default function UserProfileLayout({
                                   )}
                                 </span>
                               ),
+                            },
+                          ]
+                        : []),
+                      ...(canViewStaffFields &&
+                      isBanned &&
+                      currentUserData.ban_reason
+                        ? [
+                            {
+                              key: 'ban_reason',
+                              label: (
+                                <Text type="danger">{t('ban_reason')}</Text>
+                              ),
+                              children: currentUserData.ban_reason,
                             },
                           ]
                         : []),
@@ -515,7 +532,11 @@ export default function UserProfileLayout({
 
         {/* 右侧主要内容区域 */}
         <Col xs={24} lg={16}>
-          <Card className="shadow-lg border-0">
+          <Card
+            data-testid="user-profile-content-card"
+            className="shadow-lg border-0 max-md:!border-0 max-md:!bg-transparent max-md:!shadow-none"
+            classNames={{ body: 'max-md:!p-0' }}
+          >
             <Tabs
               activeKey={activeTab}
               onChange={handleTabChange}

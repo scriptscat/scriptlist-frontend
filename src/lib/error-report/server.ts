@@ -49,9 +49,23 @@ function isExpectedServerError(error: unknown): boolean {
   );
 }
 
+/** 失败接口自带的 trace id 与渲染时活动的 trace 相同则不重复，不同（或没有）才补上。 */
+function serverErrorDetail(
+  error: unknown,
+  activeTraceId: string | undefined,
+): string | undefined {
+  const detail = requestDetail(error);
+  if (!activeTraceId || detail?.includes(`trace=${activeTraceId}`)) {
+    return detail;
+  }
+  return [detail, `trace=${activeTraceId}`].filter(Boolean).join(' ');
+}
+
 export function buildServerErrorReport(
   error: unknown,
   request: ServerRequestInfo,
+  /** 出错时活动的 trace（服务端启用 OTel 时才有） */
+  activeTraceId?: string,
 ): ServerErrorReport | null {
   if (isControlFlowError(error) || isExpectedServerError(error)) {
     return null;
@@ -78,7 +92,7 @@ export function buildServerErrorReport(
         message: isError ? error.message : String(error),
         stack: isError ? error.stack : undefined,
         digest: (error as { digest?: string } | null)?.digest,
-        detail: requestDetail(error),
+        detail: serverErrorDetail(error, activeTraceId),
       },
       {
         pathname,
@@ -95,9 +109,10 @@ export function buildServerErrorReport(
 export async function reportServerError(
   error: unknown,
   request: ServerRequestInfo,
+  activeTraceId?: string,
 ): Promise<void> {
   try {
-    const report = buildServerErrorReport(error, request);
+    const report = buildServerErrorReport(error, request, activeTraceId);
     if (!report) {
       return;
     }

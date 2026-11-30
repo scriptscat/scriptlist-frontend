@@ -7,6 +7,7 @@ import type {
 } from '@/types/api';
 import { apiClient } from '../client';
 import { API_CONFIG } from '../config';
+import type { APIKeyItem } from './user';
 
 // ==================== OAuth Apps ====================
 
@@ -52,10 +53,14 @@ export interface GetSystemConfigsResponse {
 }
 
 /** 测试 AI 配置的请求体；api_key 留空或掩码时后端回退到已保存的 key */
+/** AI 上游接口协议 */
+export type AIAPIFormat = 'chat_completions' | 'responses';
+
 export interface TestAIConfigRequest {
   base_url?: string;
   api_key?: string;
   model?: string;
+  api_format?: AIAPIFormat;
   system_prompt?: string;
   user_prompt?: string;
 }
@@ -81,6 +86,9 @@ export interface UserItem {
   status: number;
   admin_level: number;
   createtime: number;
+  // 仅封禁中时有值；ban_expire_at 缺省或 0 表示永久
+  ban_expire_at?: number;
+  ban_reason?: string;
 }
 
 // ==================== Script Management ====================
@@ -488,6 +496,8 @@ class AdminService {
     submitterId?: number,
     scriptId?: number,
     scriptName?: string,
+    // 脚本当前审核状态：0 全部 1 审核中 2 非审核中
+    scriptAuditStatus?: number,
   ) {
     return apiClient.get<ListData<ScriptAuditItem>>(
       `${this.basePath}/script-audits`,
@@ -498,6 +508,7 @@ class AdminService {
         submitter_id: submitterId,
         script_id: scriptId,
         script_name: scriptName,
+        script_audit_status: scriptAuditStatus,
       },
     );
   }
@@ -564,6 +575,20 @@ class AdminService {
   async reopenContentReport(id: number) {
     return apiClient.put<Record<string, never>>(
       `${this.basePath}/content-reports/${id}/reopen`,
+    );
+  }
+
+  // User API Key Management
+  async listUserAPIKeys(userId: number) {
+    return apiClient.get<{ list: APIKeyItem[] }>(
+      `${this.basePath}/users/${userId}/api-keys`,
+    );
+  }
+
+  async revokeUserAPIKey(userId: number, keyId: number, reason?: string) {
+    const query = reason ? `?reason=${encodeURIComponent(reason)}` : '';
+    return apiClient.delete<void>(
+      `${this.basePath}/users/${userId}/api-keys/${keyId}${query}`,
     );
   }
 

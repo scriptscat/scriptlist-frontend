@@ -34,6 +34,8 @@ export interface APIRequestInfo {
 // API错误类型
 export class APIError extends Error {
   request?: APIRequestInfo;
+  /** 后端响应头 `X-Trace-Id`：失败请求一定被尾部采样保留，可直接在 Jaeger 里打开 */
+  traceId?: string;
 
   constructor(
     public statusCode: number,

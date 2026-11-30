@@ -33,6 +33,8 @@ import {
 } from '@/lib/api/hooks/useAIReviews';
 import { APIError } from '@/types/api';
 import { useTableStateLocale } from '../../components/tableState';
+import { AdminResponsiveList } from '../../components/AdminResponsiveList';
+import type { AdminCardSpec } from '../../components/AdminResponsiveList';
 import ScriptAuditAIReview from './ScriptAuditAIReview';
 
 const STATUS_PENDING = 1;
@@ -43,12 +45,21 @@ const ACTION_MODAL_Z_INDEX = 1200;
 
 type StatusFilter = 0 | 1 | 2 | 3; // 0 = all
 
+// 脚本当前审核状态筛选，与后端 script_audit_status 对应
+const SCRIPT_AUDIT_FILTER_ALL = 0;
+const SCRIPT_AUDIT_FILTER_AUDITING = 1;
+const SCRIPT_AUDIT_FILTER_NOT_AUDITING = 2;
+type ScriptAuditFilter = 0 | 1 | 2;
+
 export default function ScriptAuditsClient() {
   const t = useTranslations('admin.script_audits');
   const [page, setPage] = useState(1);
   const [size] = useState(20);
   const [statusFilter, setStatusFilter] =
     useState<StatusFilter>(STATUS_PENDING);
+  const [scriptAuditFilter, setScriptAuditFilter] = useState<ScriptAuditFilter>(
+    SCRIPT_AUDIT_FILTER_ALL,
+  );
   const [scriptNameInput, setScriptNameInput] = useState('');
   const [scriptNameFilter, setScriptNameFilter] = useState('');
 
@@ -81,6 +92,7 @@ export default function ScriptAuditsClient() {
     size,
     status: statusFilter,
     scriptName: scriptNameFilter,
+    scriptAuditStatus: scriptAuditFilter,
   });
   const tableLocale = useTableStateLocale({
     isLoading,
@@ -194,6 +206,11 @@ export default function ScriptAuditsClient() {
     { text: t('status_rejected'), value: STATUS_REJECTED },
   ];
 
+  const scriptAuditFilterOptions = [
+    { text: t('script_auditing'), value: SCRIPT_AUDIT_FILTER_AUDITING },
+    { text: t('script_not_auditing'), value: SCRIPT_AUDIT_FILTER_NOT_AUDITING },
+  ];
+
   const handleScriptNameSearch = (value: string) => {
     setPage(1);
     setScriptNameFilter(value.trim());
@@ -211,23 +228,67 @@ export default function ScriptAuditsClient() {
         ? (parsedStatus as StatusFilter)
         : 0,
     );
+    const nextScriptAudit = Number(filters.script_status?.[0]);
+    setScriptAuditFilter(
+      nextScriptAudit === SCRIPT_AUDIT_FILTER_AUDITING ||
+        nextScriptAudit === SCRIPT_AUDIT_FILTER_NOT_AUDITING
+        ? nextScriptAudit
+        : SCRIPT_AUDIT_FILTER_ALL,
+    );
     setPage(pagination.current || 1);
   };
+
+  const scriptAuditSwitch = (status: number) => (
+    <Switch
+      checked={status === SCRIPT_STATUS_AUDIT}
+      checkedChildren={t('script_auditing')}
+      unCheckedChildren={t('script_not_auditing')}
+      aria-label={t('col_script_audit_status')}
+      disabled
+    />
+  );
+
+  // 脚本链接（表格与窄屏卡片共用）
+  const scriptLink = (row: ScriptAuditItem) => (
+    <a
+      href={`/script-show-page/${row.script_id}`}
+      target="_blank"
+      rel="noreferrer"
+    >
+      {row.script_name || `#${row.script_id}`}
+    </a>
+  );
+
+  const toCard = (row: ScriptAuditItem): AdminCardSpec => ({
+    title: scriptLink(row),
+    subtitle: [
+      `#${row.id}`,
+      `v${row.version}`,
+      row.submitter || `#${row.submitter_id}`,
+    ],
+    badges: statusTag(row.status),
+    fields: [
+      {
+        label: t('col_script_audit_status'),
+        value: scriptAuditSwitch(row.script_status),
+      },
+    ],
+    time: row.createtime,
+    actions: [
+      {
+        key: 'review',
+        label: t('action_review'),
+        onClick: () => openDetail(row.id),
+      },
+    ],
+  });
 
   const columns: ColumnsType<ScriptAuditItem> = [
     { title: 'ID', dataIndex: 'id', key: 'id', width: 80 },
     {
       title: t('col_script'),
       key: 'script',
-      render: (_, row) => (
-        <a
-          href={`/script-show-page/${row.script_id}`}
-          target="_blank"
-          rel="noreferrer"
-        >
-          {row.script_name || `#${row.script_id}`}
-        </a>
-      ),
+      render: (_, row) => scriptLink(row),
     },
     {
       title: t('col_version'),
@@ -258,15 +319,13 @@ export default function ScriptAuditsClient() {
       key: 'script_status',
       width: 120,
       align: 'center',
-      render: (status: number) => (
-        <Switch
-          checked={status === SCRIPT_STATUS_AUDIT}
-          checkedChildren={t('script_auditing')}
-          unCheckedChildren={t('script_not_auditing')}
-          aria-label={t('col_script_audit_status')}
-          disabled
-        />
-      ),
+      filters: scriptAuditFilterOptions,
+      filterMultiple: false,
+      filteredValue:
+        scriptAuditFilter === SCRIPT_AUDIT_FILTER_ALL
+          ? null
+          : [scriptAuditFilter],
+      render: (status: number) => scriptAuditSwitch(status),
     },
     {
       title: t('col_createtime'),
@@ -289,25 +348,55 @@ export default function ScriptAuditsClient() {
 
   return (
     <div>
-      <Space style={{ marginBottom: 16 }}>
-        <span>
-          {t('filter_status')}
-          {':'}
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        {/* 「标签：控件」成组，窄屏换行时不分开 */}
+        <span className="flex items-center gap-2">
+          <span>
+            {t('filter_status')}
+            {':'}
+          </span>
+          <Select<StatusFilter>
+            aria-label={t('filter_status')}
+            value={statusFilter}
+            style={{ width: 140 }}
+            onChange={(v) => {
+              setPage(1);
+              setStatusFilter(v);
+            }}
+            options={[
+              { value: 0, label: t('filter_all') },
+              { value: STATUS_PENDING, label: t('status_pending') },
+              { value: STATUS_APPROVED, label: t('status_approved') },
+              { value: STATUS_REJECTED, label: t('status_rejected') },
+            ]}
+          />
         </span>
-        <Select<StatusFilter>
-          value={statusFilter}
-          style={{ width: 140 }}
-          onChange={(v) => {
-            setPage(1);
-            setStatusFilter(v);
-          }}
-          options={[
-            { value: 0, label: t('filter_all') },
-            { value: STATUS_PENDING, label: t('status_pending') },
-            { value: STATUS_APPROVED, label: t('status_approved') },
-            { value: STATUS_REJECTED, label: t('status_rejected') },
-          ]}
-        />
+        <span className="flex items-center gap-2">
+          <span>
+            {t('col_script_audit_status')}
+            {':'}
+          </span>
+          <Select<ScriptAuditFilter>
+            aria-label={t('col_script_audit_status')}
+            value={scriptAuditFilter}
+            style={{ width: 140 }}
+            onChange={(v) => {
+              setPage(1);
+              setScriptAuditFilter(v);
+            }}
+            options={[
+              { value: SCRIPT_AUDIT_FILTER_ALL, label: t('filter_all') },
+              {
+                value: SCRIPT_AUDIT_FILTER_AUDITING,
+                label: t('script_auditing'),
+              },
+              {
+                value: SCRIPT_AUDIT_FILTER_NOT_AUDITING,
+                label: t('script_not_auditing'),
+              },
+            ]}
+          />
+        </span>
         <Input.Search
           allowClear
           value={scriptNameInput}
@@ -320,23 +409,40 @@ export default function ScriptAuditsClient() {
           }}
           onSearch={handleScriptNameSearch}
           placeholder={t('filter_script_name_placeholder')}
-          style={{ width: 260 }}
+          className="!w-full md:!w-[260px]"
         />
         <Button onClick={fetchList}>{t('refresh')}</Button>
-      </Space>
-      <Table<ScriptAuditItem>
+      </div>
+      <AdminResponsiveList<ScriptAuditItem>
+        table={
+          <Table<ScriptAuditItem>
+            rowKey="id"
+            columns={columns}
+            dataSource={data}
+            loading={isLoading || isRefreshing}
+            locale={tableLocale}
+            onChange={handleTableChange}
+            pagination={{
+              current: page,
+              pageSize: size,
+              total,
+              onChange: (p) => setPage(p),
+              showSizeChanger: false,
+            }}
+          />
+        }
+        rows={data}
         rowKey="id"
-        columns={columns}
-        dataSource={data}
-        loading={isLoading || isRefreshing}
-        locale={tableLocale}
-        onChange={handleTableChange}
+        card={toCard}
+        isLoading={isLoading}
+        isRefreshing={isRefreshing}
+        error={error}
+        onRetry={fetchList}
         pagination={{
           current: page,
-          pageSize: size,
           total,
-          onChange: (p) => setPage(p),
-          showSizeChanger: false,
+          pageSize: size,
+          onChange: setPage,
         }}
       />
 

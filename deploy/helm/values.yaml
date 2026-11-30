@@ -19,6 +19,12 @@ env:
     value: http://scriptlist-cago.app.svc.cluster.local/api/v2
   - name: APP_ENV
     value: prod
+  # 服务端 OpenTelemetry（src/instrumentation.ts）：不设 OTEL_EXPORTER_OTLP_ENDPOINT 就不加载 SDK。
+  # 必须追加在上面几项之后（CI 按下标 --set env[0..2]，别插到前面）。
+  # 发到集群内单副本 Alloy（OTLP/HTTP，自动补 /v1/traces），由它做尾部采样后转上海 Jaeger。
+  # 临时关闭：OTEL_SDK_DISABLED=true；可选 OTEL_SERVICE_NAME（默认 scriptlist-frontend）。
+  - name: OTEL_EXPORTER_OTLP_ENDPOINT
+    value: http://alloy.core.svc.cluster.local:4318
 
 imagePullSecrets: []
 nameOverride: ''
@@ -52,22 +58,33 @@ service:
   type: ClusterIP
   port: 80
 
-ingress:
+# Gateway API 路由：挂到 gateway 命名空间的 Gateway public（由 codfrm/k3s-deployment 的 gateway/ 管理）
+httpRoute:
   enabled: true
-  className: 'k3s-main-nginx'
-  annotations:
-    nginx.ingress.kubernetes.io/proxy-body-size: "10m"
-    # kubernetes.io/ingress.class: nginx
-    # kubernetes.io/tls-acme: "true"
-  hosts:
-    - host: scriptcat.org
-      paths:
-        - path: /
-          pathType: ImplementationSpecific
-  tls:
-    - secretName: scriptcat-org-tls
-      hosts:
-        - scriptcat.org
+  gateway:
+    name: public
+    namespace: gateway
+  # 同时挂 http 和 https：Cloudflare Flexible 用 HTTP 回源 80，
+  # 直接访问 http 的请求由网关按 X-Forwarded-Proto 统一 301 到 https
+  sectionNames:
+    - http
+    - https
+  hostnames:
+    - scriptcat.org
+  # 路径前缀（PathPrefix）
+  paths:
+    - /
+  # 按 pod 粘性会话：同一浏览器的 HTML 与 /_next/static chunk 落在同一个 pod 上，
+  # 滚动发布时新旧 pod 并存也不会出现「新页面向旧 pod 要新 chunk」的 404。
+  # 实现：HTTPRoute → Traefik TraefikService（CRD provider，Gateway provider 的 Service 不支持 sticky）。
+  # CRD provider 会把终止中仍在服务的 pod 标为 fenced：不再接新用户，但已粘住的用户继续打到它直到停止。
+  # 关掉即回滚为 HTTPRoute 直连 Service。
+  sticky:
+    enabled: true
+    cookie:
+      name: sl_srv
+      # 平时各 pod 版本一致，过期重新分配无影响；不设长期有效，避免 HPA 新扩的 pod 只能分到新用户
+      maxAge: 3600
 
 resources:
   # We usually recommend not to specify default resources and to leave this as a conscious
@@ -84,7 +101,8 @@ resources:
 autoscaling:
   enabled: true
   minReplicas: 1
-  maxReplicas: 3
+  # 2026-11-27 由 3 调到 4：开启服务端 OTel 前前端已在 81%/80% 且顶在 3 副本
+  maxReplicas: 4
   targetCPUUtilizationPercentage: 80
   # targetMemoryUtilizationPercentage: 80
 

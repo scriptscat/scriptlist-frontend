@@ -1,5 +1,5 @@
-# 使用 Node.js 22 Alpine 作为基础镜像
-ARG BASEIMAGE=node:22-alpine
+# 使用 Node.js 26 Alpine 作为基础镜像
+ARG BASEIMAGE=node:26-alpine
 
 FROM ${BASEIMAGE} AS base
 
@@ -7,8 +7,9 @@ FROM ${BASEIMAGE} AS base
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
 
-# 启用 corepack 来使用 pnpm
-RUN corepack enable
+# 直接从镜像源装 pnpm 12.23.0，避免 corepack 回源 registry.npmjs.org
+ARG NPM_REGISTRY=https://registry.npmmirror.com
+RUN npm install -g pnpm@12.23.0 --registry="${NPM_REGISTRY}"
 
 # 构建阶段
 FROM base AS deps

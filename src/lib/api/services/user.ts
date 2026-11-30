@@ -82,6 +82,62 @@ export interface UserConfig {
 
 export type UserConfigResponse = UserConfig;
 
+// API Key 状态与实体（脱敏视图）
+export type APIKeyStatus = 'active' | 'expired' | 'revoked';
+
+export type APIKeyScope =
+  | 'user:read'
+  | 'script:read'
+  | 'script:write'
+  | 'issue:read'
+  | 'issue:write'
+  | 'moderation:read'
+  | 'moderation:write'
+  | 'admin:read'
+  | 'admin:write';
+
+export interface APIKeyItem {
+  id: number;
+  name: string;
+  key_prefix: string;
+  scopes: APIKeyScope[];
+  status: APIKeyStatus;
+  expires_at: number; // unix 秒，0 表示永不过期
+  last_used_at: number; // unix 秒，0 表示尚未使用
+  last_used_ip: string;
+  createtime: number;
+  updatetime: number;
+}
+
+export interface ListAPIKeysResponse {
+  list: APIKeyItem[];
+  available_scopes: APIKeyScope[];
+}
+
+export interface CreateAPIKeyRequest {
+  name: string;
+  scopes: APIKeyScope[];
+  expires_in_days: number; // 0 表示永不过期
+}
+
+export interface CreateAPIKeyResponse {
+  item: APIKeyItem;
+  api_key: string; // 仅创建成功时返回这一次
+}
+
+export interface UpdateAPIKeyRequest {
+  name: string;
+  scopes: APIKeyScope[];
+}
+
+export interface UpdateAPIKeyResponse {
+  item: APIKeyItem;
+}
+
+export interface DeleteAPIKeyResponse {
+  action: 'revoked' | 'deleted';
+}
+
 /**
  * 用户API服务
  */
@@ -264,6 +320,42 @@ export class UserService {
    */
   async cancelDeactivate() {
     return apiClient.delete<{ message: string }>(`${this.basePath}/deactivate`);
+  }
+
+  /**
+   * 获取当前用户的 API Key 列表
+   */
+  async listAPIKeys() {
+    return apiClient.get<ListAPIKeysResponse>(`${this.basePath}/api-keys`);
+  }
+
+  /**
+   * 创建 API Key（明文仅返回这一次）
+   */
+  async createAPIKey(req: CreateAPIKeyRequest) {
+    return apiClient.post<CreateAPIKeyResponse>(
+      `${this.basePath}/api-keys`,
+      req,
+    );
+  }
+
+  /**
+   * 编辑启用中的 API Key（名称与权限范围）
+   */
+  async updateAPIKey(id: number, req: UpdateAPIKeyRequest) {
+    return apiClient.put<UpdateAPIKeyResponse>(
+      `${this.basePath}/api-keys/${id}`,
+      req,
+    );
+  }
+
+  /**
+   * 撤销启用中的 API Key，或删除已失效记录
+   */
+  async deleteAPIKey(id: number) {
+    return apiClient.delete<DeleteAPIKeyResponse>(
+      `${this.basePath}/api-keys/${id}`,
+    );
   }
 }
 

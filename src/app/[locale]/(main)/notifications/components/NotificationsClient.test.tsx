@@ -20,8 +20,12 @@ vi.mock('@/lib/api/hooks/notification', () => ({
 }));
 
 vi.mock('next-intl', () => ({
+  // 与真实 useTranslations 一致：t.has 探测 key 是否存在，不触发 onError
   useTranslations: () =>
-    Object.assign((key: string) => key, { rich: (key: string) => key }),
+    Object.assign((key: string) => key, {
+      rich: (key: string) => key,
+      has: (key: string) => key !== 'missing.key',
+    }),
 }));
 
 vi.mock('next/link', () => ({
@@ -187,5 +191,38 @@ describe('NotificationsClient 翻页与筛选', () => {
     await waitFor(() =>
       expect(screen.queryByTestId('notification-list-skeleton')).toBeNull(),
     );
+  });
+});
+
+/**
+ * 2026-06 到修复前，后端把 ScriptScore 的站内信 Title 渲染成中文落库
+ * （`收到评分:[xxx]`），前端再把它当翻译 key 查，页面显示
+ * `notifications.收到评分:[xxx]`。历史数据不回填，前端必须原样显示。
+ */
+describe('NotificationsClient 标题渲染', () => {
+  it('历史数据里渲染后的中文标题原样显示，不拼 notifications. 前缀', () => {
+    mockedList.mockReturnValue({
+      data: { list: [notification(1, '收到评分:[OpsGitTrees]')], total: 1 },
+      isLoading: false,
+      isValidating: false,
+    } as never);
+
+    renderClient({ initialList: [], initialTotal: 0 });
+
+    expect(screen.getByText('收到评分:[OpsGitTrees]')).toBeInTheDocument();
+    expect(screen.queryByText(/notifications\./)).toBeNull();
+  });
+
+  it('翻译 key 缺失时回显 key 本身，不拼 notifications. 前缀', () => {
+    mockedList.mockReturnValue({
+      data: { list: [notification(1, 'missing.key')], total: 1 },
+      isLoading: false,
+      isValidating: false,
+    } as never);
+
+    renderClient({ initialList: [], initialTotal: 0 });
+
+    expect(screen.getByText('missing.key')).toBeInTheDocument();
+    expect(screen.queryByText(/notifications\./)).toBeNull();
   });
 });

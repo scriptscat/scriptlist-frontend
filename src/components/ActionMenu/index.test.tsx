@@ -5,8 +5,10 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import zhCN from '../../../public/locales/zh-CN/translations.json';
 import ActionMenu from './index';
 
+let mockCurrentUser = { user_id: 2, is_admin: 1 };
+
 vi.mock('@/contexts/UserContext', () => ({
-  useUser: () => ({ user: { user_id: 2, is_admin: 1 } }),
+  useUser: () => ({ user: mockCurrentUser }),
 }));
 
 beforeAll(() => {
@@ -30,9 +32,12 @@ beforeAll(() => {
   })) as unknown as typeof window.matchMedia;
 });
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  mockCurrentUser = { user_id: 2, is_admin: 1 };
+});
 
-function open(hideReport?: boolean) {
+function open(options?: { hideReport?: boolean; allowAIReview?: boolean }) {
   render(
     <NextIntlClientProvider locale="zh-CN" messages={zhCN}>
       <ActionMenu
@@ -40,7 +45,8 @@ function open(hideReport?: boolean) {
         deleteLevel="admin"
         allowSelfDelete={false}
         onDeleteClick={() => {}}
-        hideReport={hideReport}
+        hideReport={options?.hideReport}
+        allowAIReview={options?.allowAIReview}
       >
         <button>{'more'}</button>
       </ActionMenu>
@@ -56,8 +62,28 @@ describe('ActionMenu 举报项', () => {
   });
 
   it('hideReport 时不显示「举报」，其它项仍在', async () => {
-    open(true);
+    open({ hideReport: true });
     expect(await screen.findByText('删除')).toBeTruthy();
     expect(screen.queryByText('举报')).toBeNull();
+  });
+});
+
+describe('ActionMenu AI 审核权限', () => {
+  it('仅管理员（is_admin === 1）展示 AI 审核', async () => {
+    mockCurrentUser = { user_id: 2, is_admin: 1 };
+    open({ allowAIReview: true });
+    expect(await screen.findByText('AI 审核')).toBeTruthy();
+  });
+
+  it.each([
+    ['超级版主', 2],
+    ['版主', 3],
+    ['普通用户', 0],
+  ])('%s（is_admin=%i）不展示 AI 审核与管理员删除', async (_label, level) => {
+    mockCurrentUser = { user_id: 2, is_admin: level };
+    open({ allowAIReview: true });
+    expect(await screen.findByText('举报')).toBeTruthy();
+    expect(screen.queryByText('AI 审核')).toBeNull();
+    expect(screen.queryByText('删除')).toBeNull();
   });
 });

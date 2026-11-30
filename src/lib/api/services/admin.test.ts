@@ -21,6 +21,7 @@ describe('adminService.testAIConfig', () => {
       base_url: 'https://form.example.com',
       api_key: 'sk-form',
       model: 'gpt-test',
+      api_format: 'responses',
       system_prompt: 'sys',
       user_prompt: 'ping',
     });
@@ -31,6 +32,7 @@ describe('adminService.testAIConfig', () => {
         base_url: 'https://form.example.com',
         api_key: 'sk-form',
         model: 'gpt-test',
+        api_format: 'responses',
         system_prompt: 'sys',
         user_prompt: 'ping',
       },
@@ -57,5 +59,28 @@ describe('adminService.testAIConfig', () => {
       completion_tokens: 1,
       latency_ms: 120,
     });
+  });
+});
+
+describe('adminService.listScriptAudits', () => {
+  it('把脚本审核状态筛选作为 script_audit_status 查询参数发给后端', async () => {
+    const get = vi
+      .spyOn(apiClient, 'get')
+      .mockResolvedValue({ list: [], total: 0 } as never);
+
+    await adminService.listScriptAudits(
+      1,
+      20,
+      0,
+      undefined,
+      undefined,
+      undefined,
+      1,
+    );
+
+    expect(get).toHaveBeenCalledWith(
+      '/admin/script-audits',
+      expect.objectContaining({ script_audit_status: 1 }),
+    );
   });
 });

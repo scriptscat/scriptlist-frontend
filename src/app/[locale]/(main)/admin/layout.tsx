@@ -4,6 +4,7 @@ import Result from 'antd/es/result';
 import { getTranslations } from 'next-intl/server';
 import { PageIntlProvider } from '@/components/PageIntlProvider';
 import { userService } from '@/lib/api';
+import { isAdmin } from '@/lib/utils/adminLevel';
 import AdminLayout from './components/AdminLayout';
 export { noindexMetadata as metadata } from '@/lib/seo/robots';
 
@@ -14,11 +15,11 @@ export default async function AdminRootLayout({
 }) {
   const user = await userService.getCurrentUser();
 
-  if (!user || user.is_admin < 1) {
+  if (!isAdmin(user)) {
     const t = await getTranslations('admin');
 
     return (
-      <PageIntlProvider namespaces={['admin', 'script']}>
+      <PageIntlProvider namespaces={['admin', 'script', 'user']}>
         <div className="flex items-center justify-center min-h-[calc(100vh-200px)]">
           <Result status="403" title="403" subTitle={t('no_permission')} />
         </div>
@@ -27,7 +28,7 @@ export default async function AdminRootLayout({
   }
 
   return (
-    <PageIntlProvider namespaces={['admin', 'script']}>
+    <PageIntlProvider namespaces={['admin', 'script', 'user']}>
       <AdminLayout>{children}</AdminLayout>
     </PageIntlProvider>
   );

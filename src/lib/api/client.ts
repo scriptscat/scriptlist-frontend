@@ -207,6 +207,12 @@ class APIClient {
         headers.set(key, value);
       });
     }
+    // 服务端渲染里调后端时带上当前 trace（W3C traceparent），后端的 span 才能接在同一条链路上。
+    // 动态导入：浏览器从不加载 OTel；服务端未启用 OTel 时 inject 什么也不写。
+    if (isServerEnvironment()) {
+      const { injectTraceContext } = await import('./trace-context');
+      injectTraceContext(headers);
+    }
     config.headers = headers;
 
     // 创建超时控制器
@@ -262,6 +268,7 @@ class APIClient {
       return await this.handleResponse<T>(response);
     } catch (error) {
       if (error instanceof APIError) {
+        error.traceId = response?.headers.get('x-trace-id') || undefined;
         error.request = {
           method: (options.method ?? 'GET').toUpperCase(),
           endpoint: endpoint.split('?')[0],
@@ -404,7 +411,10 @@ class APIClient {
           return;
         }
         if (resp.code !== 0) {
-          reject(new APIError(xhr.status, resp.code, resp.msg, resp));
+          const error = new APIError(xhr.status, resp.code, resp.msg, resp);
+          // 可选调用：测试里的最小假 XHR 没有这个方法
+          error.traceId = xhr.getResponseHeader?.('X-Trace-Id') || undefined;
+          reject(error);
           return;
         }
         resolve(resp.data as T);

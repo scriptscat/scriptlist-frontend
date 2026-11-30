@@ -54,7 +54,9 @@ export default function WebhookSettings({
   } = useWebhook();
   const { refreshToken, loading } = useRefreshWebhookToken();
 
-  const token = initialToken || webhookData?.token || '';
+  // webhookData 优先：刷新密钥后（mutateWebhook 写入新值）必须立即展示新密钥，
+  // 否则 initialToken（SSR 首屏值）会一直覆盖新值，用户复制到的是已失效的旧密钥。
+  const token = webhookData?.token || initialToken || '';
   const isLoading = !initialToken && !webhookData && !webhookError;
 
   const copyToClipboard = async (text: string, type: string) => {

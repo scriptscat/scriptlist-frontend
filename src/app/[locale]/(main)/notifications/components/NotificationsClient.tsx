@@ -29,6 +29,7 @@ import { useResource } from '@/lib/api/hooks/useResource';
 import { useSemDateTime } from '@/lib/utils/semdate';
 import PendingResults from '@/components/Scriptlist/PendingResults';
 import NotificationListSkeleton from './NotificationListSkeleton';
+import { renderNotificationTitle } from './renderNotificationTitle';
 import type { Notification } from '@/lib/api/services/notification';
 import Link from 'next/link';
 
@@ -263,6 +264,11 @@ export default function NotificationsClient({
                   }}
                   renderItem={(item) => {
                     const isUnread = item.read_status === 1;
+                    const heading = renderNotificationTitle(
+                      t,
+                      item.title,
+                      item.params,
+                    );
 
                     return (
                       <List.Item
@@ -331,12 +337,12 @@ export default function NotificationsClient({
                           }
                           title={
                             <div className="flex items-center gap-1.5 flex-wrap">
-                              {item.title && (
+                              {heading && (
                                 <Text
                                   strong={isUnread}
                                   className={`text-sm leading-tight ${!isUnread ? 'text-gray-500 dark:text-gray-400' : ''}`}
                                 >
-                                  {t(item.title, item.params)}
+                                  {heading}
                                 </Text>
                               )}
                               {!item.from_user?.user_id && (

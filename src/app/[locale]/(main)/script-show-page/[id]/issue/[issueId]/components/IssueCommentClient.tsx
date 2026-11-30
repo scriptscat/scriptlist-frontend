@@ -1,8 +1,6 @@
 'use client';
 
 import {
-  InfoCircleTwoTone,
-  CheckCircleTwoTone,
   UserOutlined,
   InfoCircleFilled,
   CheckCircleFilled,
@@ -27,6 +25,7 @@ import {
   Tooltip,
 } from 'antd';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
+import { isAdmin } from '@/lib/utils/adminLevel';
 import { useSemDateTime } from '@/lib/utils/semdate';
 import type { MarkdownEditorRef } from '@/components/MarkdownEditor';
 import dynamic from 'next/dynamic';
@@ -69,6 +68,7 @@ import { useUser } from '@/contexts/UserContext';
 import { Link } from '@/i18n/routing';
 import { useIsWatchIssue } from '@/lib/api/hooks/script';
 import IssueLabel from '../../components/IssueLabel';
+import { IssueStatusBadge } from '../../components/IssueStatus';
 
 const LabelsStatus: React.FC<{ content: string }> = ({ content }) => {
   const json = JSON.parse(content);
@@ -183,7 +183,7 @@ export default function IssueCommentClient({
             <span className="text-2xl">{issue.title}</span>
             <ActionMenu
               uid={[issue.user_id, script.script?.user_id || -1]}
-              deleteLevel="moderator"
+              deleteLevel="admin"
               allowSelfDelete
               onReportClick={() => setReportTarget('issue')}
               onDeleteClick={async () => {
@@ -210,18 +210,9 @@ export default function IssueCommentClient({
             </ActionMenu>
           </div>
           <div className="flex flex-row items-center">
-            {status === 1 ? (
-              <Tag icon={<InfoCircleTwoTone />} color="blue">
-                {t('status_pending')}
-              </Tag>
-            ) : (
-              <Tag
-                icon={<CheckCircleTwoTone twoToneColor="#52c41a" />}
-                color="green"
-              >
-                {t('status_resolved')}
-              </Tag>
-            )}
+            <span className="me-2">
+              <IssueStatusBadge status={status} />
+            </span>
             <CopyToClipboard
               text={`${issueUrl}#issue-${issue.id}`}
               onCopy={() => message.success(t('copy_success'))}
@@ -288,7 +279,7 @@ export default function IssueCommentClient({
                                 issue.user_id,
                                 script.script?.user_id || -1,
                               ]}
-                              deleteLevel="moderator"
+                              deleteLevel="admin"
                               allowSelfDelete
                               onReportClick={() => setReportTarget(item.id)}
                               onDeleteClick={async () => {
@@ -409,7 +400,7 @@ export default function IssueCommentClient({
               />
               <Space className="justify-end">
                 {(user.user.user_id == issue.user_id ||
-                  user.user.is_admin >= 1 ||
+                  isAdmin(user.user) ||
                   script.script?.user_id == user.user.user_id) && (
                   <Button
                     loading={statusLoading}

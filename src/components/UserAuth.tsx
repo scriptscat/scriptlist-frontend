@@ -10,6 +10,7 @@ import {
   ToolOutlined,
 } from '@ant-design/icons';
 import { useUser } from '@/contexts/UserContext';
+import { isAdmin } from '@/lib/utils/adminLevel';
 import { useTranslations } from 'next-intl';
 import { Link, useRouter } from '@/i18n/routing';
 
@@ -45,7 +46,7 @@ export default function UserAuth() {
         router.push('/users/settings');
       },
     },
-    ...(user.is_admin >= 1
+    ...(isAdmin(user)
       ? [
           {
             key: 'admin',
