@@ -92,6 +92,8 @@
       "stats_adsense_placeholder": "—",
       "stats_adsense_note": "Lượt hiển thị / lượt nhấp do Google thống kê",
       "stats_multi_slot_note": "Tổng của {count} vị trí",
+      "status_expired": "Đã hết hạn",
+      "status_pending": "Chưa bắt đầu",
       "field_type": "Loại quảng cáo",
       "field_slot": "Vị trí quảng cáo",
       "field_title": "Tiêu đề",

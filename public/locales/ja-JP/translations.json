@@ -92,6 +92,8 @@
       "stats_adsense_placeholder": "—",
       "stats_adsense_note": "Impressions / clicks are tracked by Google",
       "stats_multi_slot_note": "{count} 枠の合計",
+      "status_expired": "期限切れ",
+      "status_pending": "開始前",
       "field_type": "Ad Type",
       "field_slot": "Ad Slot",
       "field_title": "Title",

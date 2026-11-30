@@ -92,6 +92,8 @@
       "stats_adsense_placeholder": "—",
       "stats_adsense_note": "曝光 / 點擊由 Google 統計",
       "stats_multi_slot_note": "{count} 個廣告位合計",
+      "status_expired": "已過期",
+      "status_pending": "未開始",
       "field_type": "廣告類型",
       "field_slot": "廣告位",
       "field_title": "標題",

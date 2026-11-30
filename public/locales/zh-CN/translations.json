@@ -118,6 +118,8 @@
       "stats_adsense_placeholder": "—",
       "stats_adsense_note": "曝光 / 点击由 Google 统计",
       "stats_multi_slot_note": "{count} 个广告位合计",
+      "status_expired": "已过期",
+      "status_pending": "未开始",
       "field_type": "广告类型",
       "field_slot": "广告位",
       "field_title": "标题",

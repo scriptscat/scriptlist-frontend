@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { ReactNode } from 'react';
 import {
   Alert,
   Button,
@@ -50,6 +51,7 @@ import {
   parseSlotKeys,
 } from '../slotSelection';
 import { countUnservableAdsense, getAdFieldRequirements } from '../adTypeRules';
+import { resolveAdTimeState } from '../adTimeState';
 
 const LANGS = ['en', 'zh-CN', 'zh-TW', 'ru', 'ja', 'de', 'vi'];
 
@@ -296,6 +298,34 @@ export default function AdvertiseClient() {
     }`;
   };
 
+  // 状态列：排期已过/未到优先于启用标记——过期广告后端不再投放，只显示「启用」
+  // 会让人误以为它还在跑。停用的条目同时保留「禁用」，避免丢信息。
+  const renderStatusTags = (r: AdminAdvertise) => {
+    const timeState = resolveAdTimeState(r);
+    const tags: ReactNode[] = [];
+    if (timeState === 'expired') {
+      tags.push(
+        <Tag key="time" color="red">
+          {t('status_expired')}
+        </Tag>,
+      );
+    } else if (timeState === 'pending') {
+      tags.push(
+        <Tag key="time" color="orange">
+          {t('status_pending')}
+        </Tag>,
+      );
+    }
+    if (timeState === 'live' || !r.enabled) {
+      tags.push(
+        <Tag key="enabled" color={r.enabled ? 'green' : 'default'}>
+          {r.enabled ? t('enabled') : t('disabled')}
+        </Tag>,
+      );
+    }
+    return <span className="flex flex-wrap gap-1">{tags}</span>;
+  };
+
   const handleCreate = () => {
     setEditing(null);
     form.resetFields();
@@ -528,11 +558,7 @@ export default function AdvertiseClient() {
       filterMultiple: false,
       filteredValue:
         enabledFilter === undefined ? null : [String(enabledFilter)],
-      render: (v: boolean) => (
-        <Tag color={v ? 'green' : 'default'}>
-          {v ? t('enabled') : t('disabled')}
-        </Tag>
-      ),
+      render: (_: unknown, r: AdminAdvertise) => renderStatusTags(r),
     },
     {
       title: t('col_stats'),
@@ -572,9 +598,7 @@ export default function AdvertiseClient() {
       subtitle: [`#${r.id}`],
       badges: (
         <>
-          <Tag color={r.enabled ? 'green' : 'default'}>
-            {r.enabled ? t('enabled') : t('disabled')}
-          </Tag>
+          {renderStatusTags(r)}
           <Tag color={isAdsense ? 'blue' : 'default'}>
             {isAdsense ? t('type_adsense') : t('type_image')}
           </Tag>

@@ -118,6 +118,8 @@
       "stats_adsense_placeholder": "—",
       "stats_adsense_note": "Impressions / clicks are tracked by Google",
       "stats_multi_slot_note": "Combined across {count} slots",
+      "status_expired": "Expired",
+      "status_pending": "Not started",
       "field_type": "Ad Type",
       "field_slot": "Ad Slot",
       "field_title": "Title",

@@ -92,6 +92,8 @@
       "stats_adsense_placeholder": "—",
       "stats_adsense_note": "Показы и клики отслеживаются Google",
       "stats_multi_slot_note": "Суммарно по {count} блокам",
+      "status_expired": "Срок истёк",
+      "status_pending": "Запланировано",
       "field_type": "Тип рекламы",
       "field_slot": "Рекламный слот",
       "field_title": "Заголовок",
