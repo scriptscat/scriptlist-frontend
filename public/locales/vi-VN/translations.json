@@ -205,7 +205,12 @@
         "rail": "Dọc",
         "banner": "Băng rôn",
         "card": "Thẻ"
-      }
+      },
+      "slot_surface": {
+        "site": "Trang chính",
+        "docs": "Trang tài liệu"
+      },
+      "stats_no_impression_note": "Quảng cáo này không có dữ liệu hiển thị (trang tài liệu chỉ tính lượt nhấp), nên không tính CTR"
     },
     "ai_review": {
       "menu_title": "Duyệt bằng AI",

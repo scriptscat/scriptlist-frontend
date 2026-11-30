@@ -205,7 +205,12 @@
         "rail": "直欄",
         "banner": "橫幅",
         "card": "卡片"
-      }
+      },
+      "slot_surface": {
+        "site": "主站",
+        "docs": "文件站"
+      },
+      "stats_no_impression_note": "此項目沒有曝光資料（文件站廣告只統計點擊），CTR 不適用"
     },
     "ai_review": {
       "menu_title": "AI 審核",

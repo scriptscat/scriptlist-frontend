@@ -231,7 +231,12 @@
         "rail": "竖栏",
         "banner": "横幅",
         "card": "卡片"
-      }
+      },
+      "slot_surface": {
+        "site": "主站",
+        "docs": "文档站"
+      },
+      "stats_no_impression_note": "该条目没有曝光数据（文档站广告只统计点击），CTR 不适用"
     },
     "ai_review": {
       "menu_title": "AI 审核",

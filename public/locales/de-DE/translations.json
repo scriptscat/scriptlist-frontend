@@ -205,7 +205,12 @@
         "rail": "Vertikal",
         "banner": "Banner",
         "card": "Karte"
-      }
+      },
+      "slot_surface": {
+        "site": "Hauptseite",
+        "docs": "Dokumentationsseite"
+      },
+      "stats_no_impression_note": "Für diese Anzeige gibt es keine Impressions (auf der Dokumentationsseite werden nur Klicks gezählt), daher entfällt die CTR"
     },
     "ai_review": {
       "menu_title": "AI Review",
