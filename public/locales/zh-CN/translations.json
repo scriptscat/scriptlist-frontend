@@ -214,6 +214,10 @@
         "script-detail-rail-right": {
           "name": "详情页右竖栏",
           "position": "脚本详情页内容区右侧留白，与 sticky 侧栏并排，留白不足时不展示"
+        },
+        "docs-banner": {
+          "name": "文档站横幅",
+          "position": "文档站（docs.scriptcat.org）正文插入位：安装完成 / 开启 User Scripts / 更新日志 / Beta 更新日志，各语种镜像同步；构建时按语言烘焙（zh-Hans→zh-CN、zh-Hant→zh-TW），只统计点击、不计曝光，改动后需重新发布文档站"
         }
       },
       "slot_required": "请选择至少一个广告位",
