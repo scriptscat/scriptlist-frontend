@@ -4,6 +4,7 @@ import { headers } from 'next/headers';
 import { after } from 'next/server';
 import ScriptDetailClient from './components/ScriptDetailClient';
 import { generateScriptMetadata } from './metadata';
+import { ServerCookieUtils } from '@/lib/api/client';
 import scriptService from '@/lib/api/services/scripts';
 import { prefetchAd } from '@/lib/api/services/advertise';
 import { prefetchRails } from '@/components/AdSlot/railLayout';
@@ -54,6 +55,8 @@ export default async function ScriptDetailPage({
   // 访问统计是一次写请求，`await` 它等于把 TTFB 押在统计接口上。
   // 交给 `after()` 在响应发出之后再跑：既不阻塞 JSX 返回，也不会像裸 Promise
   // 那样在响应结束后被中断。
+  // Server Component 的 `after()` 回调里不能调用 `cookies()` / `headers()`（会抛错），
+  // 需要的请求数据都必须在这里先读出来。
   try {
     const h = await headers();
     const fwd: Record<string, string> = {};
@@ -63,11 +66,14 @@ export default async function ScriptDetailPage({
     if (xff) fwd['X-Forwarded-For'] = xff;
     if (xri) fwd['X-Real-IP'] = xri;
     if (ua) fwd['User-Agent'] = ua;
+    const cookie = await ServerCookieUtils.buildCookieString();
+    if (cookie) fwd['Cookie'] = cookie;
     after(async () => {
       try {
         await scriptService.recordVisit(id, fwd);
-      } catch {
-        // 访问统计失败不影响任何用户可见行为
+      } catch (error) {
+        // 不影响用户可见行为，但后端靠它判定下载是否计数，失败必须留下日志
+        console.error(`记录脚本访问失败 script_id=${id}`, error);
       }
     });
   } catch {

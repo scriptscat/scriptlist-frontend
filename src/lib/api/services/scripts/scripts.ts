@@ -209,10 +209,12 @@ export class ScriptService {
   });
 
   /**
-   * 记录脚本详情页访问，用于下载量统计门控
+   * 记录脚本详情页访问，用于下载量统计门控。
+   * 在 `after()` 里调用，不能用会读取 `cookies()` 的 *WithCookie 方法，
+   * 访客的 IP、UA、登录 cookie 都由调用方通过 headers 传入。
    */
   async recordVisit(id: string, headers?: Record<string, string>) {
-    return apiClient.postWithCookie<Record<string, never>>(
+    return apiClient.post<Record<string, never>>(
       `${this.basePath}/${id}/visit`,
       {},
       headers ? { headers } : undefined,

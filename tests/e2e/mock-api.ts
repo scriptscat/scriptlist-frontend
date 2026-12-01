@@ -1049,11 +1049,28 @@ function route(
   return {};
 }
 
+// 收到的详情页访问上报（POST /scripts/:id/visit），由 script-visit.spec.ts 读取。
+const visits: Array<{
+  path: string;
+  forwardedFor?: string;
+  userAgent?: string;
+  cookie?: string;
+}> = [];
+
 function handler(req: IncomingMessage, res: ServerResponse) {
   if (!req.url) return send(res, 400, ok({}));
   if (req.method === 'OPTIONS') return send(res, 204, {});
 
   const url = new URL(req.url, `http://${req.headers.host || '127.0.0.1'}`);
+  if (url.pathname === '/__e2e__/visits') return send(res, 200, visits);
+  if (req.method === 'POST' && /^\/scripts\/\d+\/visit$/.test(url.pathname)) {
+    visits.push({
+      path: url.pathname,
+      forwardedFor: req.headers['x-forwarded-for']?.toString(),
+      userAgent: req.headers['user-agent'],
+      cookie: req.headers.cookie,
+    });
+  }
   const payload = route(url.pathname, req.method || 'GET', url.searchParams);
   if (isHttpError(payload)) {
     const { status, msg } = payload[HTTP_ERROR];
