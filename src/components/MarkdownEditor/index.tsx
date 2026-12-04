@@ -79,15 +79,16 @@ const MarkdownEditor = forwardRef<MarkdownEditorRef, MarkdownEditorProps>(
     const currentBaseUrl = `/${locale}${pathname === '/' ? '' : pathname}`;
     const parseMarkdown = useMarkdownParser();
     // Closed over directly, no ref: `useMarkdownParser` keys the returned
-    // parser on the locale (see the module-level map in
-    // useMarkdownParser.ts), so its identity is stable across an RSC
-    // re-render such as `router.refresh()` and changes only when the locale
-    // does. `currentBaseUrl` below already embeds the locale and is already a
+    // parser on the locale and the external-link rules (see the module-level
+    // map in useMarkdownParser.ts), so its identity is stable across an RSC
+    // re-render such as `router.refresh()` and changes only when the locale or
+    // the whitelist/switch does — and the latter only on a fresh page load.
+    // `currentBaseUrl` below already embeds the locale and is already a
     // dependency of `createEditor`, so a locale change destroys and rebuilds
     // the editor (and its `beforePreviewRender` closure) regardless — there is
-    // no case left where `parseMarkdown` changes identity without
-    // `createEditor` being rebuilt around it, so nothing needs to read it
-    // through a ref.
+    // no case left where `parseMarkdown` changes identity within one page load
+    // without `createEditor` being rebuilt around it, so nothing needs to read
+    // it through a ref.
     const editorRef = useRef<HTMLDivElement>(null);
     const editorInstanceRef = useRef<ToastUIEditor | null>(null);
     const { themeMode } = useTheme();

@@ -24,6 +24,7 @@ import type {
   SystemConfigItem,
   TestAIConfigResponse,
 } from '@/lib/api/services/admin';
+import { validateExternalLinkWhitelist } from '@/lib/external-link/validate';
 import { APIError } from '@/types/api';
 
 // 上游接口协议；未配置过时后端按 chat_completions 处理
@@ -42,6 +43,11 @@ export default function SystemConfigClient() {
   const [initialLoading, setInitialLoading] = useState(true);
   const [saving, setSaving] = useState<string | null>(null);
   const [configs, setConfigs] = useState<Record<string, string>>({});
+  // 外链白名单的行内校验错误（1-based 行号 + 原始值），不合法时不提交
+  const [externalLinkError, setExternalLinkError] = useState<{
+    line: number;
+    raw: string;
+  } | null>(null);
 
   // Migrate avatar state
   const [migrateStarting, setMigrateStarting] = useState(false);
@@ -161,12 +167,14 @@ export default function SystemConfigClient() {
     group: string,
     keys: string[],
     defaults: Record<string, string> = {},
+    overrides: Record<string, string> = {},
   ) => {
     setSaving(group);
     try {
       const items: SystemConfigItem[] = keys.map((key) => ({
         key,
-        value: configs[key] || defaults[key] || '',
+        // 白名单提交规整后的值：空名单也必须原样提交，不能回退到默认值
+        value: overrides[key] ?? (configs[key] || defaults[key] || ''),
       }));
       await adminService.updateSystemConfigs(items);
       message.success(t('save_success'));
@@ -182,6 +190,25 @@ export default function SystemConfigClient() {
 
   const updateConfig = (key: string, value: string) => {
     setConfigs((prev) => ({ ...prev, [key]: value }));
+  };
+
+  // 外链白名单先在前端逐行校验，不合法就只显示行内错误、不调接口；
+  // 合法时提交规整后的名单（后端仍会再校验一次）。
+  const handleSaveExternalLink = async () => {
+    const result = validateExternalLinkWhitelist(
+      configs['external_link.whitelist'] || '',
+    );
+    if (!result.valid) {
+      setExternalLinkError({ line: result.line, raw: result.raw });
+      return;
+    }
+    setExternalLinkError(null);
+    await handleSave(
+      'external_link',
+      ['external_link.enabled', 'external_link.whitelist'],
+      { 'external_link.enabled': 'true' },
+      { 'external_link.whitelist': result.value },
+    );
   };
 
   // 只重新读取服务端配置，不提交表单：别人刚改过的值能拿回来，本地未保存的编辑会被覆盖
@@ -247,6 +274,8 @@ export default function SystemConfigClient() {
   const githubKeys = ['github.pat'];
   // 未配置过开关时后端视为开启
   const turnstileEnabled = configs['captcha.turnstile.enabled'] !== 'false';
+  // 未配置过时与后端取值一致：开启 + 空名单
+  const externalLinkEnabled = configs['external_link.enabled'] !== 'false';
 
   const migrateRunning = migrateStatus?.running ?? false;
   const migrateTotal = migrateStatus?.total ?? 0;
@@ -309,6 +338,51 @@ export default function SystemConfigClient() {
                   'captcha.turnstile.enabled': 'true',
                 })
               }
+            >
+              {t('save_button')}
+            </Button>
+          </Form>
+        </Card>
+
+        {/* External link warning */}
+        <Card title={t('external_link_title')} size="small">
+          <Form layout="vertical">
+            <Form.Item
+              label={t('external_link_enabled')}
+              extra={t('external_link_enabled_extra')}
+            >
+              <Switch
+                checked={externalLinkEnabled}
+                onChange={(checked) =>
+                  updateConfig('external_link.enabled', String(checked))
+                }
+              />
+            </Form.Item>
+            <Form.Item
+              label={t('external_link_whitelist')}
+              extra={t('external_link_whitelist_extra')}
+            >
+              <Input.TextArea
+                rows={6}
+                value={configs['external_link.whitelist'] || ''}
+                onChange={(e) => {
+                  updateConfig('external_link.whitelist', e.target.value);
+                  setExternalLinkError(null);
+                }}
+              />
+            </Form.Item>
+            {externalLinkError && (
+              <div className="mb-4 text-sm text-red-500" role="alert">
+                {t('external_link_invalid_line', {
+                  line: externalLinkError.line,
+                  value: externalLinkError.raw,
+                })}
+              </div>
+            )}
+            <Button
+              type="primary"
+              loading={saving === 'external_link'}
+              onClick={() => handleSaveExternalLink()}
             >
               {t('save_button')}
             </Button>

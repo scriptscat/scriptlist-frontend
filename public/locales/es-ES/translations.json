@@ -544,6 +544,12 @@
       "turnstile_site_key": "Clave del sitio",
       "turnstile_secret_key": "Clave secreta",
       "turnstile_title": "Cloudflare Turnstile",
+      "external_link_title": "Lista blanca de enlaces externos",
+      "external_link_enabled": "Mostrar el aviso al salir",
+      "external_link_enabled_extra": "Si se desactiva, todos los enlaces externos se abren directamente (solo para emergencias).",
+      "external_link_whitelist": "Lista blanca",
+      "external_link_whitelist_extra": "Un dominio por línea; sus subdominios también se permiten (github.com permite gist.github.com). No escribas el protocolo ni la ruta.",
+      "external_link_invalid_line": "La línea {line}: «{value}» no es un dominio válido",
       "ucenter_api": "URL de la API",
       "ucenter_appid": "ID de la aplicación",
       "ucenter_key": "Clave de comunicación",
@@ -1362,6 +1368,21 @@
     "dc_section4_content": "En la máxima medida permitida por la ley, la Plataforma y sus operadores no serán responsables de ningún daño directo, indirecto, incidental, especial o consecuente derivado del uso o de la imposibilidad de uso de los servicios de la Plataforma, incluidos, entre otros, la pérdida de datos, el lucro cesante o la interrupción de la actividad. La Plataforma no ofrece ninguna garantía ni asume responsabilidad alguna por los bienes o servicios que los anunciantes promocionen a través de la Plataforma, ni por los anuncios que publiquen redes publicitarias de terceros como Google AdSense; la Plataforma no selecciona, revisa ni respalda los anuncios publicados por dichas redes. Cualquier transacción entre tú y un anunciante, o derivada de un anuncio publicado por una red publicitaria de terceros, se realiza según tu propio criterio y bajo tu propia responsabilidad.",
     "dc_section5_title": "5. Actualizaciones del aviso legal",
     "dc_section5_content": "Podemos actualizar el presente Aviso legal para adaptarlo a cambios en la legislación aplicable o en las funciones del producto. El aviso legal actualizado se publicará en la Plataforma. Te recomendamos que lo consultes periódicamente. Si sigues usando la Plataforma, se entenderá que aceptas el aviso legal actualizado. La interpretación final del presente Aviso legal corresponde a la Plataforma."
+  },
+  "link": {
+    "title": "Vas a salir de ScriptCat",
+    "subtitle": "Este sitio no está gestionado por ScriptCat. Comprueba que el enlace es seguro antes de continuar.",
+    "https_label": "Conexión segura (HTTPS)",
+    "http_label": "Conexión no cifrada (HTTP)",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "copy_failed": "No se pudo copiar",
+    "disclaimer": "Este enlace lo publicó un usuario. ScriptCat no se hace responsable de su contenido. No introduzcas tu contraseña de ScriptCat en sitios externos.",
+    "continue": "Continuar",
+    "back": "Volver",
+    "invalid_title": "No se puede abrir este enlace",
+    "invalid_subtitle": "El formato del enlace no es válido o usa un protocolo no permitido, por lo que se ha bloqueado.",
+    "invalid_back": "Volver a la página anterior"
   },
   "script": {
     "alerts": {

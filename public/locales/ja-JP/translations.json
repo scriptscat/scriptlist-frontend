@@ -453,6 +453,12 @@
       "turnstile_site_key": "サイトキー",
       "turnstile_secret_key": "シークレットキー",
       "turnstile_title": "Cloudflare Turnstile",
+      "external_link_title": "外部リンクのホワイトリスト",
+      "external_link_enabled": "遷移の注意を表示",
+      "external_link_enabled_extra": "オフにすると、すべての外部リンクが直接開きます（緊急時用）。",
+      "external_link_whitelist": "ホワイトリスト",
+      "external_link_whitelist_extra": "1 行に 1 ドメイン。そのサブドメインも許可されます（github.com を入力すると gist.github.com も許可）。スキームとパスは不要です。",
+      "external_link_invalid_line": "{line} 行目「{value}」は有効なドメインではありません",
       "ucenter_api": "API URL",
       "ucenter_appid": "アプリID",
       "ucenter_key": "通信キー",
@@ -1354,6 +1360,21 @@
     "dc_section4_content": "To the maximum extent permitted by law, the Platform and its operators shall not be liable for any direct, indirect, incidental, special, or consequential damages arising from the use or inability to use the Platform services, including but not limited to data loss, loss of profits, or business interruption. The Platform makes no warranties and assumes no responsibility for any goods or services promoted by advertisers through the Platform, or for advertisements served by third-party advertising networks such as Google AdSense; the Platform does not select, review, or endorse advertisements served by such networks. Any transaction between you and an advertiser, or arising from an advertisement served by a third-party advertising network, is at your own discretion and risk.",
     "dc_section5_title": "5. Disclaimer Updates",
     "dc_section5_content": "We may update this Disclaimer in response to changes in applicable laws or product features. The updated disclaimer will be published on the Platform. We recommend that you review it periodically. Your continued use of the Platform constitutes acceptance of the updated disclaimer. The Platform reserves the right of final interpretation of this disclaimer."
+  },
+  "link": {
+    "title": "ScriptCat を離れます",
+    "subtitle": "このサイトは ScriptCat が運営するものではありません。リンクが安全か確認してから続行してください。",
+    "https_label": "安全な接続（HTTPS）",
+    "http_label": "暗号化されていない接続（HTTP）",
+    "copy": "コピー",
+    "copied": "コピーしました",
+    "copy_failed": "コピーに失敗しました",
+    "disclaimer": "このリンクはユーザーが投稿したものです。ScriptCat はその内容について責任を負いません。外部サイトでは ScriptCat のパスワードを入力しないでください。",
+    "continue": "続行",
+    "back": "戻る",
+    "invalid_title": "このリンクを開けません",
+    "invalid_subtitle": "リンクの形式が無効か、許可されていないプロトコルが使われているため、ブロックしました。",
+    "invalid_back": "前のページに戻る"
   },
   "script": {
     "alerts": {

@@ -123,6 +123,96 @@ describe('markdownParserFor', () => {
     expect(second).toBe(first);
   });
 
+  // 外链改写规则（开关 + 白名单）也是解析器的一部分：同一个语种、不同的
+  // 白名单必须得到不同的解析器，否则管理员改完名单后旧解析器会一直沿用旧名单。
+  describe('external link rules', () => {
+    const document = '[x](https://evil.example/y)';
+    const middlePage = (locale: string, url: string) =>
+      `/${locale}/link?target=${encodeURIComponent(url)}`;
+
+    it('renders an external link through the middle page of its locale', () => {
+      const parser = markdownParserFor('ja', localeTranslator('ja-JP'), {
+        enabled: true,
+        whitelist: [],
+      });
+
+      expect(parser(document)).toContain(
+        `href="${middlePage('ja', 'https://evil.example/y')}"`,
+      );
+    });
+
+    it('renders nothing differently when the switch is off', () => {
+      const parser = markdownParserFor('link-off', localeTranslator('en-US'), {
+        enabled: false,
+        whitelist: [],
+      });
+
+      expect(parser(document)).toContain('href="https://evil.example/y"');
+    });
+
+    it('keys the cache on the whitelist, not only on the locale', () => {
+      const allowed = markdownParserFor('zh-TW', localeTranslator('en-US'), {
+        enabled: true,
+        whitelist: ['evil.example'],
+      });
+      const blocked = markdownParserFor('zh-TW', localeTranslator('en-US'), {
+        enabled: true,
+        whitelist: [],
+      });
+
+      expect(blocked).not.toBe(allowed);
+      expect(allowed(document)).toContain('href="https://evil.example/y"');
+      expect(blocked(document)).toContain(
+        `href="${middlePage('zh-TW', 'https://evil.example/y')}"`,
+      );
+    });
+
+    it('keys the cache on the switch too', () => {
+      const on = markdownParserFor('link-switch', localeTranslator('en-US'), {
+        enabled: true,
+        whitelist: [],
+      });
+      const off = markdownParserFor('link-switch', localeTranslator('en-US'), {
+        enabled: false,
+        whitelist: [],
+      });
+
+      expect(off).not.toBe(on);
+    });
+
+    it('reuses the parser while the rules stay the same', () => {
+      const first = markdownParserFor(
+        'link-stable',
+        localeTranslator('en-US'),
+        {
+          enabled: true,
+          whitelist: ['a.example', 'b.example'],
+        },
+      );
+      const second = markdownParserFor(
+        'link-stable',
+        localeTranslator('de-DE'),
+        { enabled: true, whitelist: ['a.example', 'b.example'] },
+      );
+
+      expect(second).toBe(first);
+    });
+
+    // 每次后台改白名单都会产生一组新规则；缓存按语种只留最新一组，
+    // 服务端进程里的条目数才始终以语种数为上限。
+    it('keeps one parser per locale, replacing it when the rules change', () => {
+      const t = localeTranslator('en-US');
+      const oldRules = { enabled: true, whitelist: ['old.example'] };
+      const first = markdownParserFor('link-bounded', t, oldRules);
+      markdownParserFor('link-bounded', t, {
+        enabled: true,
+        whitelist: ['new.example'],
+      });
+
+      expect(markdownParserFor('link-bounded', t, oldRules)).not.toBe(first);
+    });
+  });
+
   it('builds a separate parser per locale, each on that locale’s labels', () => {
     const document = 'text[^1]\n\n[^1]: note';
     const en = markdownParserFor('en-parser', localeTranslator('en-US'));

@@ -8,6 +8,8 @@ import xss, {
   safeAttrValue as defaultSafeAttrValue,
   friendlyAttrValue,
 } from 'xss';
+import { createExternalLinkRewriter } from '@/lib/external-link/rewrite';
+import type { ExternalLinkRules } from '@/lib/external-link/rewrite';
 
 // ---------------------------------------------------------------------------
 // HTML sanitization allowlist.
@@ -412,6 +414,22 @@ export interface ResourceBase {
   root?: string;
 }
 
+/**
+ * Rendering options that are not labels and not a URL base.
+ *
+ * The whole object is optional, so `parseMarkdown` keeps its old byte-identical
+ * output when a caller does not opt in — the external-link rewrite is a
+ * rendering decision the React entry point (`useMarkdownParser`) supplies from
+ * `/global-config`, not something a pure Markdown parse knows.
+ */
+export interface ParseMarkdownOptions {
+  /**
+   * 白名单外的外链改写规则（开关 + 白名单 + 当前语种）。缺省时不做任何改写，
+   * 渲染结果与引入外链提示之前逐字节一致。
+   */
+  externalLinks?: ExternalLinkRules;
+}
+
 // Attributes carrying a single URL. `srcset` is a list and is left untouched.
 const RESOLVE_ATTRS: Record<string, string[]> = {
   img: ['src'],
@@ -486,6 +504,49 @@ const escapeHtmlEntities = (value: string): string =>
   value.replace(ESCAPE_ALL, (char) => HTML_ESCAPES[char]);
 
 // ---------------------------------------------------------------------------
+// The `<a href>` value the browser actually opens.
+//
+// js-xss's `safeAttrValue` decodes numeric references and a couple of named
+// ones (`&colon;`, `&NewLine;`), but leaves every other named reference —
+// `&sol;`, `&bsol;`, `&Tab;`, `&num;`, even `&amp;` — in the value it returns,
+// and the browser decodes those when it parses the attribute. Deciding the
+// external-link rewrite on that half-decoded text lets `/&sol;evil.example`
+// (opened as `//evil.example`) through as a "relative path", and sends
+// `?a=1&amp;b=2` to the middle page literally.
+//
+// So the rewrite decides on `decodeHrefCharRefs(safe)` and, when it leaves the
+// link alone, writes that same string back with every `&` escaped: whatever
+// reference this decoder does not know becomes literal text for the browser
+// too, so the checked string and the opened string are always the same one.
+// ---------------------------------------------------------------------------
+const NAMED_CHAR_REFS: Record<string, string> = {
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  apos: "'",
+};
+
+const CHAR_REF = /&(?:#[xX]([0-9a-fA-F]+);?|#(\d+);?|(amp|lt|gt|quot|apos);)/g;
+
+const codePointOrReplacement = (code: number): string =>
+  code > 0 && code <= 0x10ffff && (code < 0xd800 || code > 0xdfff)
+    ? String.fromCodePoint(code)
+    : '�';
+
+const decodeHrefCharRefs = (value: string): string =>
+  value.replace(CHAR_REF, (_ref, hex, dec, named) =>
+    named
+      ? NAMED_CHAR_REFS[named]
+      : codePointOrReplacement(parseInt(hex ?? dec, hex ? 16 : 10)),
+  );
+
+const ESCAPE_ATTR = /[&<>"]/g;
+
+const escapeAttrValue = (value: string): string =>
+  value.replace(ESCAPE_ATTR, (char) => HTML_ESCAPES[char]);
+
+// ---------------------------------------------------------------------------
 // Custom renderer overrides (link/html), expressed as a `RendererObject` —
 // the same shape `marked-gfm-heading-id` uses for its own `heading`
 // override — and merged into the local `Marked` instance's renderer via the
@@ -504,6 +565,7 @@ const escapeHtmlEntities = (value: string): string =>
 const createRendererOverrides = (
   baseUrl = '',
   resolveViaResourceBase = false,
+  rewritingExternalLinks = false,
 ): RendererObject => ({
   // Override link rendering
   link({ href, title, tokens }) {
@@ -534,8 +596,16 @@ const createRendererOverrides = (
     // With a resource base, relative URLs are resolved once in safeAttrValue.
     // Joining here as well would turn `./x` into `/x`, i.e. reinterpret a
     // document-relative path as a repository-root-relative one.
+    //
+    // With the external-link rewrite on, a protocol-relative destination
+    // (`//host/x`) is absolute, not a path: joining it with baseUrl would turn
+    // it into a same-origin path, and the rewrite (which sees it later in
+    // safeAttrValue) would never get a host to compare against the whitelist.
+    // With the rewrite off the old join is kept, so switching the warning off
+    // reproduces the previous output byte for byte.
     if (
       !resolveViaResourceBase &&
+      !(rewritingExternalLinks && url.startsWith('//')) &&
       !(url.startsWith('http://') || url.startsWith('https://'))
     ) {
       if (url.startsWith('.')) {
@@ -695,6 +765,7 @@ const createMarked = (
   labels: MarkdownLabels,
   baseUrl: string,
   resolveViaResourceBase: boolean,
+  rewritingExternalLinks: boolean,
 ) =>
   new Marked(
     markedAlert({
@@ -753,7 +824,13 @@ const createMarked = (
     gfmHeadingId({ prefix: '' }),
     // Merged via `.use()` rather than passed as a `.parse()`-time `renderer`
     // option — see the comment on `createRendererOverrides` for why.
-    { renderer: createRendererOverrides(baseUrl, resolveViaResourceBase) },
+    {
+      renderer: createRendererOverrides(
+        baseUrl,
+        resolveViaResourceBase,
+        rewritingExternalLinks,
+      ),
+    },
     {
       // Escaping `backRefLabel` above only covers the label *we* supply: the
       // `{0}` in it is substituted by `marked-footnote` with the footnote's own
@@ -792,6 +869,9 @@ const createMarked = (
  * @param labels        Localized strings embedded in the output, e.g. alert
  *                      titles and the footnotes section heading (optional,
  *                      defaults to English).
+ * @param options       Rendering options that are not labels, currently the
+ *                      external-link rewrite rules (optional; when absent no
+ *                      link is rewritten).
  * @returns             Sanitized HTML string
  */
 export function parseMarkdown(
@@ -799,8 +879,19 @@ export function parseMarkdown(
   baseUrl = '',
   resourceBase?: ResourceBase,
   labels?: Partial<MarkdownLabels>,
+  options?: ParseMarkdownOptions,
 ): string {
   const resolveBase = resourceBase?.base ? resourceBase : undefined;
+  // 外链改写发生在 safeAttrValue 里：Markdown 链接、自动链接和原始 HTML 的
+  // `<a href>` 最后都会经过它，一条路径覆盖三种来源；而且它跑在 js-xss 的
+  // 默认过滤之后，`javascript:` 已经被清空，不会被改写成中间页地址。
+  // 关闭时连渲染器的 `//` 处理和 href 的规整都保持原样，做到「开关关闭时
+  // 行为和以前完全一致」。
+  const rewritingExternalLinks = !!options?.externalLinks?.enabled;
+  const rewriteExternalLink =
+    options?.externalLinks && rewritingExternalLinks
+      ? createExternalLinkRewriter(options.externalLinks)
+      : undefined;
   return xss(
     // `createMarked` runs fresh on every `parseMarkdown` call rather than
     // being memoized at module scope — but *not* because that scopes the
@@ -822,15 +913,17 @@ export function parseMarkdown(
     // documents; building per call keeps all three extensions on the same
     // footing. And it costs nothing worth measuring: task 1's review timed
     // `new Marked()` at ~2µs against ~95µs for the parse around it.
-    createMarked(withDefaultLabels(labels), baseUrl, !!resolveBase).parse(
-      content,
-      {
-        gfm: true,
-        // Match GitHub Flavored Markdown: a soft source newline is whitespace,
-        // while explicit Markdown/HTML hard breaks still render as <br>.
-        breaks: false,
-      },
-    ) as string,
+    createMarked(
+      withDefaultLabels(labels),
+      baseUrl,
+      !!resolveBase,
+      rewritingExternalLinks,
+    ).parse(content, {
+      gfm: true,
+      // Match GitHub Flavored Markdown: a soft source newline is whitespace,
+      // while explicit Markdown/HTML hard breaks still render as <br>.
+      breaks: false,
+    }) as string,
     {
       whiteList: xssWhiteList,
       stripIgnoreTag: true,
@@ -870,7 +963,31 @@ export function parseMarkdown(
         // Resolve after the default filter has run, so a hostile value (e.g.
         // `javascript:`) is already dropped and never reaches URL resolution.
         const safe = defaultSafeAttrValue(tag, name, value, cssFilter);
-        if (!resolveBase || !safe || !RESOLVE_ATTRS[tag]?.includes(name)) {
+        if (!safe) {
+          return safe;
+        }
+        // 改写判断的是「最终会打开的地址」：相对链接先按 resourceBase 补全，
+        // 再按补全后的地址判断是否走中间页（设计决定 11）。从外部 README
+        // 同步的描述，相对链接按作者的同步地址补全，同步源不在白名单时
+        // 同样要走中间页 —— 只看原文是否相对会留下绕过。补全后仍相对
+        // （没有 resourceBase、只拼了站内 baseUrl）的地址不是候选。
+        //
+        // 判断的是浏览器解码后真正打开的地址（见 decodeHrefCharRefs）；
+        // 不改写时写回同一个字符串，保证「判断的」与「打开的」是同一个。
+        const resolvable =
+          !!resolveBase && !!RESOLVE_ATTRS[tag]?.includes(name);
+        if (rewriteExternalLink && tag === 'a' && name === 'href') {
+          let href = decodeHrefCharRefs(safe);
+          if (resolvable) {
+            href = absolutizeUrl(href, resolveBase);
+          }
+          const rewritten = rewriteExternalLink(href);
+          if (rewritten !== href) {
+            return rewritten;
+          }
+          return escapeAttrValue(href);
+        }
+        if (!resolvable) {
           return safe;
         }
         return absolutizeUrl(safe, resolveBase);

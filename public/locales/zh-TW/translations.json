@@ -453,6 +453,12 @@
       "turnstile_site_key": "站點密鑰（Site Key）",
       "turnstile_secret_key": "密鑰（Secret Key）",
       "turnstile_title": "Cloudflare Turnstile",
+      "external_link_title": "外部連結白名單",
+      "external_link_enabled": "啟用跳轉提示",
+      "external_link_enabled_extra": "關閉後所有外鏈直接開啟（應急用）。",
+      "external_link_whitelist": "白名單",
+      "external_link_whitelist_extra": "每行一個網域，同時放行它的所有子網域（填 github.com 也放行 gist.github.com）。不用寫通訊協定和路徑。",
+      "external_link_invalid_line": "第 {line} 行「{value}」不是有效網域",
       "ucenter_api": "API 地址",
       "ucenter_appid": "應用 ID",
       "ucenter_key": "通信密鑰",
@@ -1354,6 +1360,21 @@
     "dc_section4_content": "在法律允許的最大範圍內，本平台及其營運者不對因使用或無法使用本平台服務而導致的任何直接、間接、附帶、特殊或後果性損害承擔責任，包括但不限於數據遺失、利潤損失或業務中斷。對於廣告主透過本平台所推廣的商品或服務，以及由 Google AdSense 等第三方廣告聯盟投放的廣告，本平台均不作任何擔保，亦不代為甄選或認可其內容，不承擔相關責任；第三方廣告聯盟投放的廣告由其自行選擇投放對象，本平台不參與該過程。您與廣告主，或因第三方廣告聯盟投放的廣告而產生的您與任何一方之間的交易，均請自行判斷並承擔風險。",
     "dc_section5_title": "五、聲明更新",
     "dc_section5_content": "我們可能會根據法律法規要求或產品功能變化對本免責聲明進行更新。更新後的聲明將在本平台上發布，建議您定期查看以了解最新內容。繼續使用本平台即表示您接受更新後的聲明。本免責聲明的最終解釋權歸本平台所有。"
+  },
+  "link": {
+    "title": "即將離開 ScriptCat",
+    "subtitle": "此網站並非由 ScriptCat 營運，請確認連結安全後再繼續。",
+    "https_label": "安全連線（HTTPS）",
+    "http_label": "未加密連線（HTTP）",
+    "copy": "複製",
+    "copied": "已複製",
+    "copy_failed": "複製失敗",
+    "disclaimer": "此連結由使用者發佈，ScriptCat 不對其內容負責。請勿在外部網站輸入你的 ScriptCat 帳號密碼。",
+    "continue": "繼續前往",
+    "back": "返回",
+    "invalid_title": "無法開啟這個連結",
+    "invalid_subtitle": "連結格式無效，或使用了不允許的通訊協定，已為你阻擋。",
+    "invalid_back": "返回上一頁"
   },
   "script": {
     "alerts": {

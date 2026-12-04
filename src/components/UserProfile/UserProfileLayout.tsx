@@ -49,7 +49,12 @@ import { adminService } from '@/lib/api/services/admin';
 import { isAdmin, isModerator } from '@/lib/utils/adminLevel';
 import { useSemDateTime } from '@/lib/utils/semdate';
 import { useFollowUser } from '@/lib/api/hooks/userClient';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { useGlobalConfig } from '@/contexts/GlobalConfigContext';
+import {
+  externalLinkSettings,
+  rewriteExternalLink,
+} from '@/lib/external-link/rewrite';
 
 const { Title, Text, Paragraph } = Typography;
 
@@ -72,6 +77,8 @@ export default function UserProfileLayout({
   const semDateTime = useSemDateTime();
   const { loading: followLoading, followUser } = useFollowUser();
   const t = useTranslations('user.profile');
+  const locale = useLocale();
+  const globalConfig = useGlobalConfig();
 
   // 判断是否为当前用户自己
   const isCurrentUser = currentUser?.user_id === user.user_id;
@@ -88,6 +95,15 @@ export default function UserProfileLayout({
 
   // 判断是否已注销
   const isDeactivated = currentUserData.status === 4;
+
+  // 「个人网站」和 Markdown 里的外链走同一套规则：白名单外的地址先到中间页，
+  // 显示的仍是用户填的原始地址（see docs/specs/2026-12-04-external-link-warning.md）。
+  const websiteHref = currentUserData.website
+    ? rewriteExternalLink(currentUserData.website, {
+        locale,
+        ...externalLinkSettings(globalConfig),
+      })
+    : undefined;
 
   const tabItems = [
     {
@@ -414,7 +430,7 @@ export default function UserProfileLayout({
                               ),
                               children: (
                                 <a
-                                  href={currentUserData.website}
+                                  href={websiteHref}
                                   target="_blank"
                                   rel="noopener noreferrer"
                                 >

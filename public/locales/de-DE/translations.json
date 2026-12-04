@@ -453,6 +453,12 @@
       "turnstile_site_key": "Website-Schlüssel (Site Key)",
       "turnstile_secret_key": "Geheimer Schlüssel",
       "turnstile_title": "Cloudflare Turnstile",
+      "external_link_title": "Whitelist für externe Links",
+      "external_link_enabled": "Hinweis beim Verlassen anzeigen",
+      "external_link_enabled_extra": "Wenn deaktiviert, öffnen alle externen Links direkt (nur für den Notfall).",
+      "external_link_whitelist": "Whitelist",
+      "external_link_whitelist_extra": "Ein Domain pro Zeile; ihre Subdomains sind ebenfalls erlaubt (github.com erlaubt auch gist.github.com). Protokoll und Pfad nicht angeben.",
+      "external_link_invalid_line": "Zeile {line}: „{value}“ ist keine gültige Domain",
       "ucenter_api": "API-URL",
       "ucenter_appid": "App-ID",
       "ucenter_key": "Kommunikationsschlüssel",
@@ -1354,6 +1360,21 @@
     "dc_section4_content": "To the maximum extent permitted by law, the Platform and its operators shall not be liable for any direct, indirect, incidental, special, or consequential damages arising from the use or inability to use the Platform services, including but not limited to data loss, loss of profits, or business interruption. The Platform makes no warranties and assumes no responsibility for any goods or services promoted by advertisers through the Platform, or for advertisements served by third-party advertising networks such as Google AdSense; the Platform does not select, review, or endorse advertisements served by such networks. Any transaction between you and an advertiser, or arising from an advertisement served by a third-party advertising network, is at your own discretion and risk.",
     "dc_section5_title": "5. Disclaimer Updates",
     "dc_section5_content": "We may update this Disclaimer in response to changes in applicable laws or product features. The updated disclaimer will be published on the Platform. We recommend that you review it periodically. Your continued use of the Platform constitutes acceptance of the updated disclaimer. The Platform reserves the right of final interpretation of this disclaimer."
+  },
+  "link": {
+    "title": "ScriptCat verlassen",
+    "subtitle": "Diese Website wird nicht von ScriptCat betrieben. Bitte prüfen Sie, ob der Link sicher ist, bevor Sie fortfahren.",
+    "https_label": "Sichere Verbindung (HTTPS)",
+    "http_label": "Unverschlüsselte Verbindung (HTTP)",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "copy_failed": "Kopieren fehlgeschlagen",
+    "disclaimer": "Dieser Link wurde von einem Benutzer veröffentlicht. ScriptCat übernimmt keine Haftung für dessen Inhalte. Geben Sie Ihr ScriptCat-Passwort nicht auf externen Websites ein.",
+    "continue": "Weiter",
+    "back": "Zurück",
+    "invalid_title": "Dieser Link lässt sich nicht öffnen",
+    "invalid_subtitle": "Der Link ist fehlerhaft oder verwendet ein nicht erlaubtes Protokoll und wurde deshalb blockiert.",
+    "invalid_back": "Zurück zur vorherigen Seite"
   },
   "script": {
     "alerts": {

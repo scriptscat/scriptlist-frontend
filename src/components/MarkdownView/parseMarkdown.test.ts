@@ -1157,3 +1157,333 @@ describe('parseMarkdown: non-`#` links are unchanged', () => {
     );
   });
 });
+
+// ---------------------------------------------------------------------------
+// 外链改写：白名单外的链接渲染成 `/<locale>/link?target=…`，
+// see docs/specs/2026-12-04-external-link-warning.md §哪些链接会被改写.
+//
+// 三条渲染路径都要覆盖：Markdown 链接语法、自动链接、原始 HTML `<a href>`
+// （后者只经过 xss 的 safeAttrValue）。xss 过滤不放宽 —— `javascript:` 仍旧
+// 被去掉，只是不会被改写成中间页地址。
+// ---------------------------------------------------------------------------
+describe('parseMarkdown: external link rewriting', () => {
+  const locale = 'zh-CN';
+  const whitelist = ['scriptcat.org', 'github.com'];
+  const externalLinks = { locale, enabled: true, whitelist };
+  const options = { externalLinks };
+  const middlePage = (url: string) =>
+    `/${locale}/link?target=${encodeURIComponent(url)}`;
+
+  const link = (href: string, text = 'x') =>
+    `<p><a href="${href}" target="_blank" rel="noopener noreferrer nofollow">${text}</a></p>\n`;
+
+  it('rewrites a Markdown link outside the whitelist, keeping its text and target/rel', () => {
+    expect(
+      parseMarkdown(
+        '[点这里](https://evil.example/phish)',
+        '',
+        undefined,
+        undefined,
+        options,
+      ),
+    ).toBe(link(middlePage('https://evil.example/phish'), '点这里'));
+  });
+
+  it('rewrites an autolink outside the whitelist', () => {
+    expect(
+      parseMarkdown(
+        '<https://evil.example/x>',
+        '',
+        undefined,
+        undefined,
+        options,
+      ),
+    ).toBe(
+      link(middlePage('https://evil.example/x'), 'https://evil.example/x'),
+    );
+  });
+
+  it('rewrites a raw HTML <a href> outside the whitelist, keeping its other attributes', () => {
+    expect(
+      parseMarkdown(
+        '<a href="https://evil.example/x" title="t">x</a>',
+        '',
+        undefined,
+        undefined,
+        options,
+      ),
+    ).toBe(
+      `<p><a href="${middlePage('https://evil.example/x')}" title="t">x</a></p>\n`,
+    );
+  });
+
+  it('treats a protocol-relative link as https, in Markdown and in raw HTML', () => {
+    const absolute = 'https://evil.example/y';
+
+    expect(
+      parseMarkdown('[x](//evil.example/y)', '', undefined, undefined, options),
+    ).toBe(link(middlePage(absolute)));
+    expect(
+      parseMarkdown(
+        '<a href="//evil.example/y">x</a>',
+        '',
+        undefined,
+        undefined,
+        options,
+      ),
+    ).toBe(`<p><a href="${middlePage(absolute)}">x</a></p>\n`);
+  });
+
+  it('treats a raw HTML `/\\host` href (opened by browsers as `//host`) as protocol-relative', () => {
+    expect(
+      parseMarkdown(
+        '<a href="/\\evil.example/y">x</a>',
+        '',
+        undefined,
+        undefined,
+        options,
+      ),
+    ).toBe(`<p><a href="${middlePage('https://evil.example/y')}">x</a></p>\n`);
+  });
+
+  it('keeps whitelisted hosts alone, including subdomains', () => {
+    for (const href of [
+      'https://scriptcat.org/scripts',
+      'https://github.com/owner/repo',
+      'https://gist.github.com/abc',
+    ]) {
+      expect(
+        parseMarkdown(`[x](${href})`, '', undefined, undefined, options),
+      ).toBe(link(href));
+    }
+  });
+
+  it('leaves in-page anchors and relative links unchanged', () => {
+    expect(
+      parseMarkdown(
+        '# 标题\n\n[页内](#标题) [相对](./other)',
+        '/zh-CN/scripts/1',
+        undefined,
+        undefined,
+        options,
+      ),
+    ).toContain('<a href="#标题"');
+    expect(
+      parseMarkdown(
+        '[相对](./other)',
+        '/zh-CN/scripts/1',
+        undefined,
+        undefined,
+        options,
+      ),
+    ).toBe(link('/zh-CN/scripts/1/other', '相对'));
+  });
+
+  // 设计决定 11：渲染时被补全成绝对地址的相对链接，按补全后的地址判断。
+  // README 同步来的描述按同步源补全，同步源不在白名单时同样要走中间页。
+  it('rewrites a relative link by the address it resolves to (resourceBase)', () => {
+    expect(
+      parseMarkdown(
+        '[doc](./doc.md)',
+        '',
+        { base: 'https://evil.example/owner/repo/master/' },
+        undefined,
+        { externalLinks: { locale, enabled: true, whitelist: [] } },
+      ),
+    ).toBe(
+      link(middlePage('https://evil.example/owner/repo/master/doc.md'), 'doc'),
+    );
+  });
+
+  it('rewrites a raw HTML relative <a href> by its resolved address', () => {
+    expect(
+      parseMarkdown(
+        '<a href="./phish" title="t">x</a>',
+        '',
+        { base: 'https://evil.example/' },
+        undefined,
+        options,
+      ),
+    ).toBe(
+      `<p><a href="${middlePage('https://evil.example/phish')}" title="t">x</a></p>\n`,
+    );
+  });
+
+  it('rewrites a root-relative link resolved against resourceBase.root', () => {
+    expect(
+      parseMarkdown(
+        '[doc](/doc.md)',
+        '',
+        {
+          base: 'https://raw.githubusercontent.com/owner/repo/main/',
+          root: 'https://evil.example/owner/repo/tree/main/',
+        },
+        undefined,
+        options,
+      ),
+    ).toBe(
+      link(
+        middlePage('https://evil.example/owner/repo/tree/main/doc.md'),
+        'doc',
+      ),
+    );
+  });
+
+  it('leaves a resolved relative link direct when it lands in the whitelist', () => {
+    const base = 'https://raw.githubusercontent.com/owner/repo/main/';
+
+    expect(
+      parseMarkdown('[doc](./doc.md)', '', { base }, undefined, {
+        externalLinks: {
+          locale,
+          enabled: true,
+          whitelist: ['raw.githubusercontent.com', ...whitelist],
+        },
+      }),
+    ).toBe(link(`${base}doc.md`, 'doc'));
+  });
+
+  it('leaves a link that stays relative after rendering untouched', () => {
+    // 没有 resourceBase，raw HTML 的相对地址不会被补全；baseUrl 拼接后的
+    // 站内地址仍是相对路径。两者都不是候选。
+    expect(
+      parseMarkdown(
+        '<a href="./other">x</a>',
+        '/zh-CN/scripts/1',
+        undefined,
+        undefined,
+        options,
+      ),
+    ).toBe('<p><a href="./other">x</a></p>\n');
+    expect(
+      parseMarkdown(
+        '[相对](./other)',
+        '/zh-CN/scripts/1',
+        undefined,
+        undefined,
+        options,
+      ),
+    ).toBe(link('/zh-CN/scripts/1/other', '相对'));
+  });
+
+  it('decodes an entity reference once across resolution, not twice or never', () => {
+    expect(
+      parseMarkdown(
+        '<a href="./a&amp;b.md">x</a>',
+        '',
+        { base: 'https://evil.example/' },
+        undefined,
+        options,
+      ),
+    ).toBe(
+      `<p><a href="${middlePage('https://evil.example/a&b.md')}">x</a></p>\n`,
+    );
+  });
+
+  it('leaves an in-page anchor untouched with a resourceBase and the switch on', () => {
+    expect(
+      parseMarkdown(
+        '[跳转](#安装)',
+        '',
+        { base: 'https://evil.example/owner/repo/master/' },
+        undefined,
+        options,
+      ),
+    ).toBe('<p><a href="#安装">跳转</a></p>\n');
+  });
+
+  // 补全步骤不能把已经绝对的地址当成相对路径：协议相对的 `//host` 仍是
+  // 候选，`javascript:` 仍被 xss 去掉而不是变成中间页。
+  it('still treats a protocol-relative link as external under a resourceBase', () => {
+    expect(
+      parseMarkdown(
+        '<a href="//evil.example/y">x</a>',
+        '',
+        { base: 'https://raw.githubusercontent.com/owner/repo/main/' },
+        undefined,
+        options,
+      ),
+    ).toBe(`<p><a href="${middlePage('https://evil.example/y')}">x</a></p>\n`);
+  });
+
+  it('still strips a javascript: href under a resourceBase', () => {
+    expect(
+      parseMarkdown(
+        '<a href="javascript:alert(1)">x</a>',
+        '',
+        { base: 'https://evil.example/owner/repo/master/' },
+        undefined,
+        options,
+      ),
+    ).toBe('<p><a href>x</a></p>\n');
+  });
+
+  it('changes nothing when the switch is off, even for a resolved relative link', () => {
+    const off = { externalLinks: { locale, enabled: false, whitelist: [] } };
+    const base = { base: 'https://evil.example/owner/repo/master/' };
+
+    expect(parseMarkdown('[doc](./doc.md)', '', base, undefined, off)).toBe(
+      link('https://evil.example/owner/repo/master/doc.md', 'doc'),
+    );
+    expect(
+      parseMarkdown('<a href="./doc.md">x</a>', '', base, undefined, off),
+    ).toBe(
+      '<p><a href="https://evil.example/owner/repo/master/doc.md">x</a></p>\n',
+    );
+  });
+
+  it('still strips a javascript: href instead of rewriting it', () => {
+    expect(
+      parseMarkdown(
+        '<a href="javascript:alert(1)">x</a>',
+        '',
+        undefined,
+        undefined,
+        options,
+      ),
+    ).toBe('<p><a href>x</a></p>\n');
+  });
+
+  it('rewrites nothing when the switch is off', () => {
+    const off = { externalLinks: { locale, enabled: false, whitelist } };
+
+    expect(
+      parseMarkdown(
+        '[x](https://evil.example/y)',
+        '',
+        undefined,
+        undefined,
+        off,
+      ),
+    ).toBe(link('https://evil.example/y'));
+    expect(
+      parseMarkdown(
+        '<a href="https://evil.example/y">x</a>',
+        '',
+        undefined,
+        undefined,
+        off,
+      ),
+    ).toBe('<p><a href="https://evil.example/y">x</a></p>\n');
+  });
+
+  // 开关关闭 = 行为和引入外链提示之前完全一样，连协议相对链接的旧拼接方式
+  // （baseUrl + '//host'）都保持不变。
+  it('leaves a protocol-relative Markdown link joining baseUrl as before when the switch is off', () => {
+    expect(
+      parseMarkdown(
+        '[x](//evil.example/y)',
+        '/zh-CN/scripts/1',
+        undefined,
+        undefined,
+        { externalLinks: { locale, enabled: false, whitelist } },
+      ),
+    ).toBe(link('/zh-CN/scripts/1//evil.example/y'));
+  });
+
+  it('rewrites nothing when no external-link options are supplied', () => {
+    expect(parseMarkdown('[x](https://evil.example/y)')).toBe(
+      link('https://evil.example/y'),
+    );
+  });
+});

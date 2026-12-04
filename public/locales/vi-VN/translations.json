@@ -436,6 +436,12 @@
       "turnstile_site_key": "Khóa trang web (Site Key)",
       "turnstile_secret_key": "Khóa bí mật",
       "turnstile_title": "Cloudflare Turnstile",
+      "external_link_title": "Danh sách trắng liên kết ngoài",
+      "external_link_enabled": "Hiện nhắc nhở chuyển hướng",
+      "external_link_enabled_extra": "Khi tắt, mọi liên kết ngoài sẽ mở trực tiếp (chỉ dùng khi khẩn cấp).",
+      "external_link_whitelist": "Danh sách trắng",
+      "external_link_whitelist_extra": "Mỗi dòng một tên miền; tên miền con của nó cũng được cho phép (nhập github.com cũng cho phép gist.github.com). Không cần ghi giao thức và đường dẫn.",
+      "external_link_invalid_line": "Dòng {line} \"{value}\" không phải tên miền hợp lệ",
       "ucenter_api": "URL API",
       "ucenter_appid": "ID ứng dụng",
       "ucenter_key": "Khóa liên lạc",
@@ -1354,6 +1360,21 @@
     "terms_of_service_description": "Đọc các điều khoản dịch vụ và quy tắc sử dụng nền tảng chia sẻ userscript ScriptCat.",
     "privacy_policy_description": "Tìm hiểu cách ScriptCat thu thập, sử dụng và bảo vệ thông tin cá nhân của bạn.",
     "disclaimer_description": "Tìm hiểu tuyên bố miễn trừ trách nhiệm của ScriptCat về nội dung userscript và rủi ro khi sử dụng."
+  },
+  "link": {
+    "title": "Rời khỏi ScriptCat",
+    "subtitle": "Trang web này không do ScriptCat vận hành. Vui lòng xác nhận liên kết an toàn trước khi tiếp tục.",
+    "https_label": "Kết nối bảo mật (HTTPS)",
+    "http_label": "Kết nối không mã hoá (HTTP)",
+    "copy": "Sao chép",
+    "copied": "Đã sao chép",
+    "copy_failed": "Sao chép thất bại",
+    "disclaimer": "Liên kết này do người dùng đăng. ScriptCat không chịu trách nhiệm về nội dung của liên kết. Không nhập mật khẩu ScriptCat của bạn trên trang web bên ngoài.",
+    "continue": "Tiếp tục",
+    "back": "Quay lại",
+    "invalid_title": "Không thể mở liên kết này",
+    "invalid_subtitle": "Liên kết không đúng định dạng hoặc sử dụng giao thức không được phép nên đã bị chặn.",
+    "invalid_back": "Quay lại trang trước"
   },
   "script": {
     "alerts": {

@@ -544,6 +544,12 @@
       "turnstile_site_key": "Site Key",
       "turnstile_secret_key": "Secret Key",
       "turnstile_title": "Cloudflare Turnstile",
+      "external_link_title": "External link whitelist",
+      "external_link_enabled": "Show the leave-site notice",
+      "external_link_enabled_extra": "When off, every external link opens directly (emergency use only).",
+      "external_link_whitelist": "Whitelist",
+      "external_link_whitelist_extra": "One domain per line. Its subdomains are allowed too (github.com also allows gist.github.com). Don't include the scheme or path.",
+      "external_link_invalid_line": "Line {line}: \"{value}\" is not a valid domain",
       "ucenter_api": "API URL",
       "ucenter_appid": "App ID",
       "ucenter_key": "Communication Key",
@@ -1362,6 +1368,21 @@
     "dc_section4_content": "To the maximum extent permitted by law, the Platform and its operators shall not be liable for any direct, indirect, incidental, special, or consequential damages arising from the use or inability to use the Platform services, including but not limited to data loss, loss of profits, or business interruption. The Platform makes no warranties and assumes no responsibility for any goods or services promoted by advertisers through the Platform, or for advertisements served by third-party advertising networks such as Google AdSense; the Platform does not select, review, or endorse advertisements served by such networks. Any transaction between you and an advertiser, or arising from an advertisement served by a third-party advertising network, is at your own discretion and risk.",
     "dc_section5_title": "5. Disclaimer Updates",
     "dc_section5_content": "We may update this Disclaimer in response to changes in applicable laws or product features. The updated disclaimer will be published on the Platform. We recommend that you review it periodically. Your continued use of the Platform constitutes acceptance of the updated disclaimer. The Platform reserves the right of final interpretation of this disclaimer."
+  },
+  "link": {
+    "title": "Leaving ScriptCat",
+    "subtitle": "This site is not operated by ScriptCat. Please make sure the link is safe before continuing.",
+    "https_label": "Secure connection (HTTPS)",
+    "http_label": "Unencrypted connection (HTTP)",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copy_failed": "Copy failed",
+    "disclaimer": "This link was published by a user. ScriptCat is not responsible for its content. Do not enter your ScriptCat password on external sites.",
+    "continue": "Continue",
+    "back": "Back",
+    "invalid_title": "This link can't be opened",
+    "invalid_subtitle": "The link is malformed or uses a protocol that isn't allowed, so it was blocked.",
+    "invalid_back": "Go back"
   },
   "script": {
     "alerts": {

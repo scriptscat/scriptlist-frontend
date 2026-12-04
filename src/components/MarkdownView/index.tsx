@@ -28,10 +28,11 @@ const MarkdownView: React.FC<MarkdownViewProps> = React.memo(
 
     // 使用 useMemo 来确保服务器端和客户端渲染一致的内容。
     // `parseMarkdown` is safe as a dependency: `useMarkdownParser` keys it on
-    // the locale, so it changes when the labels change and not when a
-    // `router.refresh()` replaces the `next-intl` context (ScriptLayout does
-    // one after routine user actions, and re-parsing a whole description on
-    // each of those is exactly what this memo exists to avoid).
+    // the locale and the external-link rules, so it changes when the labels or
+    // the whitelist/switch change and not when a `router.refresh()` replaces
+    // the `next-intl` context (ScriptLayout does one after routine user
+    // actions, and re-parsing a whole description on each of those is exactly
+    // what this memo exists to avoid).
     const html = React.useMemo(() => {
       return parseMarkdown(
         content,

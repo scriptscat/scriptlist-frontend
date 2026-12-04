@@ -48,11 +48,15 @@ export async function LocalizedServerThemeWrapper({
     getThemeFromServerCookies(),
     getMessages(),
     userService.getCurrentUser(),
-    // 配置读取失败时降级为「全部关闭」：AdSense 不加载，图片广告不受影响。
+    // 配置读取失败时降级：AdSense 不加载（空发布商 ID），图片广告不受影响；
+    // 外链提示按设计决定 10 兜底为「开关开启、白名单为空」——出错时宁可多
+    // 提示一次，也不能让白名单外的链接直接打开。
     systemService.getGlobalConfig().catch((): GlobalConfig => ({
       turnstile_site_key: '',
       qq_migrate_enabled: false,
       adsense_publisher_id: '',
+      external_link_enabled: true,
+      external_link_whitelist: [],
     })),
   ]);
 
