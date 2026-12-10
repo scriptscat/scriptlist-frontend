@@ -38,7 +38,7 @@
     "@opentelemetry/exporter-trace-otlp-http": "^0.223.2",
     "@opentelemetry/resources": "^2.12.1",
     "@opentelemetry/sdk-trace-node": "^2.12.1",
-    "@simplewebauthn/browser": "^13.3.0",
+    "@simplewebauthn/browser": "^14.2.0",
     "@toast-ui/editor": "^3.2.3",
     "@toast-ui/editor-plugin-code-syntax-highlight": "^3.1.0",
     "antd": "^6.7.3",
