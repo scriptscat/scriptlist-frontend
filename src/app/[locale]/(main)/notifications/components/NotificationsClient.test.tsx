@@ -172,7 +172,7 @@ describe('NotificationsClient 翻页与筛选', () => {
     refreshingAfterFirstPage();
     renderClient({ initialList, initialTotal: 40 });
 
-    fireEvent.click(screen.getByTitle('2'));
+    fireEvent.click(screen.getByTitle('2').querySelector('a')!);
 
     await waitFor(() => {
       const content = screen.getByTestId('pending-results-content');
@@ -186,7 +186,7 @@ describe('NotificationsClient 翻页与筛选', () => {
     refreshingAfterFirstPage();
     renderClient({ initialList, initialTotal: 40 });
 
-    fireEvent.click(screen.getByTitle('2'));
+    fireEvent.click(screen.getByTitle('2').querySelector('a')!);
 
     await waitFor(() =>
       expect(screen.queryByTestId('notification-list-skeleton')).toBeNull(),

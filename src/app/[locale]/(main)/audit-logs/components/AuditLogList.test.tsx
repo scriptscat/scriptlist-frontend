@@ -98,7 +98,7 @@ describe('AuditLogList 翻页', () => {
     renderList();
 
     // 100 条 / 每页 20 => 5 页，第 5 页的页码必须还在。
-    fireEvent.click(screen.getByTitle('2'));
+    fireEvent.click(screen.getByTitle('2').querySelector('a')!);
 
     expect(screen.getByTitle('5')).toBeInTheDocument();
   });
@@ -107,7 +107,7 @@ describe('AuditLogList 翻页', () => {
     fetchingSecondPage();
     const { container } = renderList();
 
-    fireEvent.click(screen.getByTitle('2'));
+    fireEvent.click(screen.getByTitle('2').querySelector('a')!);
 
     expect(container.querySelector('.ant-empty')).toBeNull();
     expect(screen.getByText('script-a')).toBeInTheDocument();
@@ -117,7 +117,7 @@ describe('AuditLogList 翻页', () => {
     fetchingSecondPage();
     const { container } = renderList();
 
-    fireEvent.click(screen.getByTitle('2'));
+    fireEvent.click(screen.getByTitle('2').querySelector('a')!);
 
     // antd 6 的 Spin 内部用 debounce 切换 spinning 状态，所以要等一拍。
     await waitFor(() =>
@@ -148,7 +148,7 @@ describe('AuditLogList 翻页', () => {
     );
     renderList();
 
-    fireEvent.click(screen.getByTitle('2'));
+    fireEvent.click(screen.getByTitle('2').querySelector('a')!);
 
     expect(screen.getByText('script-b')).toBeInTheDocument();
     expect(screen.queryByTitle('5')).toBeNull();

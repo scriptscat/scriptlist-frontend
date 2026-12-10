@@ -83,7 +83,7 @@ describe('UserFavorites 分页', () => {
   it('点击页码会跳转到对应的 page 参数', () => {
     renderList();
 
-    fireEvent.click(screen.getByTitle('2'));
+    fireEvent.click(screen.getByTitle('2').querySelector('a')!);
 
     expect(push).toHaveBeenCalledWith('?page=2');
   });
@@ -91,7 +91,7 @@ describe('UserFavorites 分页', () => {
   it('页码立即前进到点击的那一页，不再等服务端回包', () => {
     renderList();
 
-    fireEvent.click(screen.getByTitle('2'));
+    fireEvent.click(screen.getByTitle('2').querySelector('a')!);
 
     expect(screen.getByTitle('2').closest('li')).toHaveClass(
       'ant-pagination-item-active',

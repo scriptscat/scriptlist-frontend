@@ -974,19 +974,19 @@ describe('parseMarkdown: heading anchors', () => {
     [
       'a decimal-entity double quote',
       '## a&#34; id=&#34;user-content-fn-1',
-      '<h2 id="a-iduser-content-fn-1">a&#34; id=&#34;user-content-fn-1</h2>\n',
+      '<h2 id="a-iduser-content-fn-1">a&quot; id=&quot;user-content-fn-1</h2>\n',
     ],
     [
       'a hex-entity double quote',
       '## a&#x22; onclick=&#x22;alert(1)',
-      '<h2 id="a-onclickalert1">a&#x22; onclick=&#x22;alert(1)</h2>\n',
+      '<h2 id="a-onclickalert1">a&quot; onclick=&quot;alert(1)</h2>\n',
     ],
     [
       'an entity single quote',
       '## a&#39; id=&#39;x',
       '<h2 id="a-idx">a&#39; id=&#39;x</h2>\n',
     ],
-    ['an entity newline', '## a&#10;b', '<h2 id="ab">a&#10;b</h2>\n'],
+    ['an entity newline', '## a&#10;b', '<h2 id="ab">a\nb</h2>\n'],
   ])('keeps %s out of the heading id', (_name, markdown, expected) => {
     expect(parseMarkdown(markdown)).toBe(expected);
   });

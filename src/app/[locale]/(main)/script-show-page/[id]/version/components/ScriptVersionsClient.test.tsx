@@ -180,7 +180,7 @@ describe('ScriptVersionsClient 的翻页加载态', () => {
       getVersionListMock.mockReturnValue(new Promise(() => {}));
       renderClient();
 
-      fireEvent.click(screen.getByTitle('2'));
+      fireEvent.click(screen.getByTitle('2').querySelector('a')!);
 
       await waitFor(() =>
         expect(screen.getByTestId('version-list-skeleton')).toBeInTheDocument(),
@@ -198,7 +198,7 @@ describe('ScriptVersionsClient 的翻页加载态', () => {
       getVersionListMock.mockReturnValue(new Promise(() => {}));
       const { container } = renderClient();
 
-      fireEvent.click(screen.getByTitle('2'));
+      fireEvent.click(screen.getByTitle('2').querySelector('a')!);
 
       await waitFor(() =>
         expect(
@@ -216,7 +216,7 @@ describe('ScriptVersionsClient 的翻页加载态', () => {
       getVersionListMock.mockReturnValue(new Promise(() => {}));
       const { container } = renderClient();
 
-      fireEvent.click(screen.getByTitle('2'));
+      fireEvent.click(screen.getByTitle('2').querySelector('a')!);
 
       await waitFor(() =>
         expect(
@@ -233,11 +233,11 @@ describe('ScriptVersionsClient 的翻页加载态', () => {
       getVersionListMock.mockReturnValue(new Promise(() => {}));
       renderClient();
 
-      fireEvent.click(screen.getByTitle('2'));
+      fireEvent.click(screen.getByTitle('2').querySelector('a')!);
       await waitFor(() =>
         expect(screen.getByTestId('version-list-skeleton')).toBeInTheDocument(),
       );
-      fireEvent.click(screen.getByTitle('3'));
+      fireEvent.click(screen.getByTitle('3').querySelector('a')!);
 
       expect(getVersionListMock).toHaveBeenCalledTimes(1);
     },

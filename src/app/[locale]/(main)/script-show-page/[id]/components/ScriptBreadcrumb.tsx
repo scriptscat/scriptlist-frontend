@@ -1,6 +1,6 @@
 // 深层导入：服务端组件若从 'antd' barrel 具名导入，整个 barrel 会变成客户端引用。
 import Breadcrumb from 'antd/es/breadcrumb';
-import { HomeOutlined } from '@ant-design/icons';
+import HomeOutlined from '@ant-design/icons/HomeOutlined';
 import { getTranslations } from 'next-intl/server';
 
 interface ScriptBreadcrumbProps {

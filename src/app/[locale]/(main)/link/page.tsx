@@ -1,12 +1,10 @@
 import type { ReactNode } from 'react';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
-import {
-  ExportOutlined,
-  LockOutlined,
-  StopOutlined,
-  UnlockOutlined,
-} from '@ant-design/icons';
+import ExportOutlined from '@ant-design/icons/ExportOutlined';
+import LockOutlined from '@ant-design/icons/LockOutlined';
+import StopOutlined from '@ant-design/icons/StopOutlined';
+import UnlockOutlined from '@ant-design/icons/UnlockOutlined';
 import { parseLinkTarget } from '@/lib/external-link/target';
 import { noindexRobots } from '@/lib/seo/robots';
 import { BackButton } from './components/BackButton';

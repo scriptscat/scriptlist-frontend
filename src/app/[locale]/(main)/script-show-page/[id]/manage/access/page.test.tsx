@@ -126,7 +126,7 @@ describe('AccessPage 分页', () => {
     expect(screen.getByText('entity-1')).toBeInTheDocument();
 
     const secondPage = container.querySelector(
-      '.ant-pagination-item-2',
+      '.ant-pagination-item-2 a',
     ) as HTMLElement;
     expect(secondPage).not.toBeNull();
     fireEvent.click(secondPage);
@@ -140,7 +140,7 @@ describe('AccessPage 分页', () => {
     const { container } = render(<AccessPage />);
 
     fireEvent.click(
-      container.querySelector('.ant-pagination-item-2') as HTMLElement,
+      container.querySelector('.ant-pagination-item-2 a') as HTMLElement,
     );
 
     expect(screen.queryByText('empty.title')).not.toBeInTheDocument();
