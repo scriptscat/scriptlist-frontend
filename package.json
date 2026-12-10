@@ -3,14 +3,6 @@
   "version": "0.1.0",
   "private": true,
   "packageManager": "pnpm@12.23.0",
-  "pnpm": {
-    "overrides": {
-      "dompurify": "3.4.13",
-      "fast-uri": "3.1.5",
-      "eslint-plugin-react-hooks": "7.0.1",
-      "postcss": "8.5.33"
-    }
-  },
   "scripts": {
     "prepare": "node scripts/install-git-hooks.mjs",
     "dev": "pnpm run predev && next dev",
@@ -56,7 +48,7 @@
     "marked-alert": "^2.1.2",
     "marked-footnote": "^1.4.0",
     "marked-gfm-heading-id": "^4.1.4",
-    "monaco-editor": "^0.57.0",
+    "monaco-editor": "^0.58.0",
     "next": "16.4.6",
     "next-intl": "^4.15.1",
     "nextjs-toploader": "^3.9.17",
@@ -86,7 +78,7 @@
     "eslint-config-next": "16.3.2",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-prettier": "^5.5.7",
-    "jsdom": "^30.0.1",
+    "jsdom": "^30.1.3",
     "postcss": "8.5.33",
     "postcss-selector-parser": "^7.2.1",
     "prettier": "^3.10.1",
@@ -95,6 +87,6 @@
     "tslib": "^2.9.1",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.73.0",
-    "vitest": "^4.1.11"
+    "vitest": "^4.1.12"
   }
 }
