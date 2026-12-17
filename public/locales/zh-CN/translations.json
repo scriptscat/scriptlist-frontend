@@ -2371,7 +2371,8 @@
         "long_tail": "可能感兴趣",
         "score": "评分最高",
         "today_download": "热度排序",
-        "total_download": "下载最多"
+        "total_download": "下载最多",
+        "updatetime": "最近更新"
       }
     },
     "section": {

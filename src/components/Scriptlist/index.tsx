@@ -178,6 +178,8 @@ export default function ScriptList({
                 {t('search.sort.today_download')}
               </Option>
               <Option value="createtime">{t('search.sort.createtime')}</Option>
+              {/* 后端 search 支持 sort=updatetime（按更新时间倒序）；入口曾在 PR #13 被 daily_pick 顶掉后又随 daily_pick 一起丢失 */}
+              <Option value="updatetime">{t('search.sort.updatetime')}</Option>
               <Option value="score">{t('search.sort.score')}</Option>
               <Option value="total_download">
                 {t('search.sort.total_download')}
